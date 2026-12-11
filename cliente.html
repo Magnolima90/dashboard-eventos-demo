@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portal do Cliente — Central de Monitoramento (demonstração)</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* Portal do cliente (demonstração): o login real foi substituído por uma escolha de cliente fictício; o filtro de obras é feito no navegador */
+  :root{
+    --bg-base:#0F1722; --bg-elevated:#1B2635; --border:#2A3645; --text:#F3F6FB; --muted:#8E9DB4; --muted2:#D9DFEC;
+    --brand:#7C6CF0; --teal:#43C9B0; --overlay-1:rgba(255,255,255,.02); --overlay-2:rgba(255,255,255,.05); --hover-border:#3d4b5f;
+    --grad-header-1:#121C2A; --grad-header-2:#101820;
+    color-scheme:dark;
+  }
+  @media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){
+    --bg-base:#F4F6F9; --bg-elevated:#FFFFFF; --border:#DCE2EA; --text:#1B2430; --muted:#6B7686; --muted2:#3B4556;
+    --teal:#0E9C86; --overlay-1:rgba(15,25,40,.035); --overlay-2:rgba(15,25,40,.07); --hover-border:#C4CDD9;
+    --grad-header-1:#FFFFFF; --grad-header-2:#F2F4F7; color-scheme:light;
+  }}
+  :root[data-theme="light"]{
+    --bg-base:#F4F6F9; --bg-elevated:#FFFFFF; --border:#DCE2EA; --text:#1B2430; --muted:#6B7686; --muted2:#3B4556;
+    --teal:#0E9C86; --overlay-1:rgba(15,25,40,.035); --overlay-2:rgba(15,25,40,.07); --hover-border:#C4CDD9;
+    --grad-header-1:#FFFFFF; --grad-header-2:#F2F4F7; color-scheme:light;
+  }
+  :root[data-theme="dark"]{color-scheme:dark;}
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg-base);color:var(--text);font-family:'Inter',system-ui,sans-serif;}
+  [hidden]{display:none !important;}
+  .topo{border-bottom:1px solid var(--border);background:linear-gradient(180deg,var(--grad-header-1),var(--grad-header-2));}
+  .wrap{max-width:1320px;margin:0 auto;padding-inline:24px;}
+  .topo .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-block:14px;}
+  .logo{height:36px;width:auto;display:block;}
+  .sep{width:1px;height:28px;background:var(--border);}
+  .portal{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);}
+  .portal b{display:block;font-family:'Oswald',sans-serif;font-size:17px;letter-spacing:.02em;text-transform:none;color:var(--text);font-weight:500;margin-top:2px;}
+  .acoes{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .btn{display:inline-flex;align-items:center;padding:7px 12px;border:1px solid var(--border);border-radius:6px;background:var(--overlay-1);color:var(--muted2);font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;text-decoration:none;}
+  .btn:hover{border-color:var(--hover-border);background:var(--overlay-2);color:var(--text);}
+  .btn option{background:var(--bg-elevated);color:var(--text);}
+  .btn.prim{border-color:rgba(124,108,240,.6);color:var(--brand);}
+  .status{display:inline-flex;align-items:center;gap:8px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);}
+  .status::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 8px var(--teal);}
+  main{padding-block:16px 32px;}
+  iframe{width:100%;height:85vh;border:1px solid var(--border);border-radius:8px;background:var(--bg-base);display:block;}
+  .vazio{padding:48px 0;text-align:center;color:var(--muted);}
+  .msg{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);min-height:12px;margin-bottom:8px;}
+  @media (max-width:640px){ .wrap{padding-inline:16px;} .sep{display:none;} .acoes{margin-left:0;width:100%;} }
+  /* tela de entrada simulada */
+  .login{min-height:calc(100vh - 70px);display:flex;align-items:center;justify-content:center;padding:32px 16px;}
+  .login-card{width:100%;max-width:440px;border:1px solid var(--border);border-radius:12px;padding:28px;background:linear-gradient(180deg,var(--grad-header-1),var(--grad-header-2));box-shadow:0 16px 40px rgba(0,0,0,.25);}
+  .login-card h1{font-family:'Oswald',sans-serif;font-weight:500;font-size:24px;margin:6px 0 6px;}
+  .login-card p{font-size:13px;color:var(--muted);line-height:1.5;margin:0 0 18px;}
+  .login-card label{display:block;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;}
+  .login-card select{width:100%;font:inherit;font-size:14px;padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:var(--bg-elevated);color:var(--text);margin-bottom:16px;}
+  .login-card .btn{width:100%;justify-content:center;padding:11px 12px;font-size:11px;}
+  .login-card .nota{margin-top:14px;font-size:11px;color:var(--muted);}
+  .login-card .nota a{color:var(--muted2);}
+</style>
+<link rel="stylesheet" href="ordens-servico.css">
+<link rel="stylesheet" href="assets/demo.css">
+</head>
+<body>
+<div class="demo-badge" role="note" title="Projeto de portfólio: nenhum dado real de clientes é exibido">DEMONSTRAÇÃO — dados fictícios</div>
+<header class="topo">
+  <div class="wrap">
+    <a href="index.html" title="Voltar ao painel da central"><img class="logo" id="logo" src="assets/logo-branco.svg" alt="Central de Monitoramento"></a>
+    <span class="sep"></span>
+    <div class="portal">Portal do cliente<b id="nomeObra">—</b></div>
+    <div class="acoes">
+      <span class="status" id="statusAtivo" hidden>Monitoramento ativo</span>
+      <select id="selObra" class="btn" aria-label="Obra" hidden></select>
+      <select id="selPeriodo" class="btn" aria-label="Período do relatório" hidden></select>
+      <button id="btnPdf" class="btn prim" type="button" hidden>Exportar PDF</button>
+      <button id="btnTema" class="btn" type="button">Tema claro</button>
+      <button id="btnSair" class="btn" type="button" hidden>Sair</button>
+      <a class="btn" href="index.html">Painel da central</a>
+    </div>
+  </div>
+</header>
+<section class="login" id="login">
+  <form class="login-card" id="loginForm">
+    <div class="portal">Portal do cliente · acesso de demonstração</div>
+    <h1>Entrar como cliente demo</h1>
+    <p>Na versão original cada cliente entra com usuário e senha e vê apenas as próprias obras. Nesta demonstração não há senha: escolha um cliente fictício e entre.</p>
+    <label for="selCliente">Cliente fictício</label>
+    <select id="selCliente"></select>
+    <button class="btn prim" type="submit">Entrar como cliente demo</button>
+    <div class="nota">Todos os nomes, obras e números são fictícios. <a href="index.html">Voltar ao painel da central</a></div>
+  </form>
+</section>
+<main class="wrap" id="portal" hidden>
+  <div class="msg" id="msg" role="status" aria-live="polite"></div>
+  <iframe id="frame" title="Relatório de monitoramento da obra"></iframe>
+  <div class="vazio" id="vazio" hidden>Nenhum relatório disponível para este acesso.</div>
+  <section id="ordens-servico" style="margin-top:32px;"><div id="osPainel"></div></section>
+</main>
+<!-- Demonstração: obras.js traz todas as obras fictícias; o cliente escolhido na entrada filtra a lista no navegador -->
+<script src="obras/obras.js"></script>
+<script>
+const TODAS = Array.isArray(window.OBRAS) ? window.OBRAS : [];
+// obras de O.S. de cada cliente fictício (para o filtro da seção de ordens de serviço)
+const OS_POR_CLIENTE = {"Construtora Horizonte": ["Adutora Sertão – Lote A", "Adutora Sertão – Lote B"], "Trilhos do Jaguaribe S.A.": ["Ramal Ferroviário Jaguaribe – Trechos 3 e 4"], "Solar Caatinga Energia": ["Usina Solar Caatinga"], "Condomínio Parque das Dunas": ["Condomínio Parque das Dunas"]};
+let OBRAS = [];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dma = iso => iso.slice(8,10)+'/'+iso.slice(5,7)+'/'+iso.slice(0,4);
+const params = new URLSearchParams(location.search);
+let obra = null, periodo = null;
+const frame = document.getElementById('frame');
+
+function tema(){ return document.documentElement.getAttribute('data-theme') || 'dark'; }
+function aplicarTema(t){
+  document.documentElement.setAttribute('data-theme', t);
+  document.getElementById('logo').src = t === 'light' ? 'assets/logo-escuro.svg' : 'assets/logo-branco.svg';
+  document.getElementById('btnTema').textContent = t === 'light' ? 'Tema escuro' : 'Tema claro';
+  try{ localStorage.setItem('demo-tema', t); }catch(e){}
+  if(frame.contentWindow) frame.contentWindow.postMessage({tipo:'tema', tema:t}, '*');
+}
+(function(){ let t = 'dark'; try{ const s = localStorage.getItem('demo-tema'); if(s === 'light' || s === 'dark') t = s; }catch(e){} aplicarTema(t); })();
+document.getElementById('btnTema').onclick = () => aplicarTema(tema() === 'light' ? 'dark' : 'light');
+
+function caminho(){ return 'obras/'+encodeURIComponent(obra.id)+'/'+encodeURIComponent(periodo.periodo)+'/'; }
+
+function render(){
+  if(!obra){ frame.hidden = true; document.getElementById('vazio').hidden = false; ['selPeriodo','btnPdf'].forEach(id => document.getElementById(id).hidden = true); return; }
+  document.getElementById('nomeObra').textContent = obra.nome;
+  document.title = obra.nome + ' — Portal do Cliente (demonstração)';
+  const so = document.getElementById('selObra');
+  so.hidden = OBRAS.length < 2;
+  so.innerHTML = OBRAS.map(o => '<option value="'+esc(o.id)+'">'+esc(o.nome)+'</option>').join('');
+  so.value = obra.id;
+  const sp = document.getElementById('selPeriodo');
+  sp.innerHTML = obra.periodos.map(p => '<option value="'+esc(p.periodo)+'">'+dma(p.de)+' a '+dma(p.ate)+'</option>').join('');
+  sp.value = periodo.periodo;
+  document.getElementById('btnPdf').hidden = !periodo.pdf;
+  sp.hidden = false;
+  const src = caminho()+'index.html?embed=1&tema='+tema();
+  if(frame.getAttribute('src') !== src){ frame.style.height = '85vh'; frame.setAttribute('src', src); }
+  const q = new URLSearchParams({cliente: obra.cliente, obra: obra.id, periodo: periodo.periodo});
+  history.replaceState(null, '', location.pathname + '?' + q.toString());
+}
+document.getElementById('selObra').onchange = e => { obra = OBRAS.find(o => o.id === e.target.value); periodo = obra.periodos[0]; render(); };
+document.getElementById('selPeriodo').onchange = e => { periodo = obra.periodos.find(p => p.periodo === e.target.value); render(); };
+document.getElementById('btnPdf').onclick = () => {
+  const a = document.createElement('a');
+  a.href = caminho() + encodeURIComponent(periodo.pdf);
+  a.download = periodo.pdf;
+  document.body.appendChild(a); a.click(); a.remove();
+  document.getElementById('msg').textContent = 'Relatório "'+periodo.pdf+'" baixado.';
+};
+// o relatório embutido avisa a própria altura, para não ter barra de rolagem interna
+window.addEventListener('message', e => {
+  if(e.source === frame.contentWindow && e.data && e.data.tipo === 'altura-obra') frame.style.height = Math.max(400, e.data.h + 4) + 'px';
+});
+
+// ---------- entrada simulada (demonstração) ----------
+const clientes = [...new Set(TODAS.map(o => o.cliente))].sort((a,b) => a.localeCompare(b,'pt-BR'));
+const selCliente = document.getElementById('selCliente');
+selCliente.innerHTML = clientes.map(c => '<option value="'+esc(c)+'">'+esc(c)+' ('+TODAS.filter(o => o.cliente === c).length+' obra(s))</option>').join('');
+function entrar(cliente){
+  OBRAS = TODAS.filter(o => o.cliente === cliente);
+  obra = OBRAS.find(o => o.id === params.get('obra')) || OBRAS[0] || null;
+  periodo = obra ? (obra.periodos.find(p => p.periodo === params.get('periodo')) || obra.periodos[0]) : null;
+  document.getElementById('login').hidden = true;
+  document.getElementById('portal').hidden = false;
+  ['statusAtivo','btnSair'].forEach(id => document.getElementById(id).hidden = false);
+  render();
+  window.OS_DEMO_OBRAS = OS_POR_CLIENTE[cliente] || [];
+  const sc = document.createElement('script'); sc.src = 'ordens-servico.js'; document.body.appendChild(sc);
+}
+document.getElementById('loginForm').onsubmit = e => { e.preventDefault(); entrar(selCliente.value); };
+document.getElementById('btnSair').onclick = () => { location.href = location.pathname; };
+if(clientes.includes(params.get('cliente'))) entrar(params.get('cliente'));
+</script>
+</body>
+</html>

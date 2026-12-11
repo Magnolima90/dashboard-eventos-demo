@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ramal Ferroviário Jaguaribe – Trechos 3 e 4 — Relatório de obra (demo)</title>
+<link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+<link rel="stylesheet" href="../../../assets/demo.css">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* Layout: menu lateral + painel principal, mesmo padrão do Dashboard de Eventos (versão de demonstração) */
+  :root{
+    --bg-base:#0F1722; --bg-surface:#151E2B; --bg-elevated:#1B2635;
+    --border:#2A3645; --text:#F3F6FB; --muted:#8E9DB4; --muted2:#D9DFEC;
+    --brand:#7C6CF0; --amber:#F2A93B; --teal:#43C9B0; --blue:#5B8DEF; --crit:#D94B42;
+    --shadow:0 10px 24px rgba(10, 15, 23, 0.35);
+    --grad-sidebar-1:#121a24; --grad-sidebar-2:#0f1720;
+    --grad-header-1:#121C2A; --grad-header-2:#101820;
+    --grad-card-1:#171F2A; --grad-card-2:#141C26;
+    --grad-mini-1:#171f2a; --grad-mini-2:#121b27;
+    --overlay-1:rgba(255,255,255,.02); --overlay-2:rgba(255,255,255,.05);
+    --hover-border:#3d4b5f; --card-hover-shadow:rgba(7,11,17,.38);
+    --brand-soft:rgba(124,108,240,.08); --brand-line:rgba(124,108,240,.2);
+    --teal-soft:rgba(67,201,176,.08); --teal-line:rgba(67,201,176,.22);
+    --on-brand:#FFFFFF;
+    color-scheme:dark;
+  }
+  @media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){
+    --bg-base:#F4F6F9; --bg-surface:#FFFFFF; --bg-elevated:#FFFFFF;
+    --border:#DCE2EA; --text:#1B2430; --muted:#6B7686; --muted2:#3B4556;
+    --brand:#7C6CF0; --amber:#B8790A; --teal:#0E9C86; --blue:#3D66C9; --crit:#C23B32;
+    --shadow:0 10px 24px rgba(20,30,45,.08);
+    --grad-sidebar-1:#FFFFFF; --grad-sidebar-2:#EEF1F5;
+    --grad-header-1:#FFFFFF; --grad-header-2:#F2F4F7;
+    --grad-card-1:#FFFFFF; --grad-card-2:#F7F9FB;
+    --grad-mini-1:#FFFFFF; --grad-mini-2:#F0F3F6;
+    --overlay-1:rgba(15,25,40,.035); --overlay-2:rgba(15,25,40,.07);
+    --hover-border:#C4CDD9; --card-hover-shadow:rgba(30,40,60,.14);
+    --brand-soft:rgba(124,108,240,.07); --brand-line:rgba(124,108,240,.25);
+    --teal-soft:rgba(14,156,134,.08); --teal-line:rgba(14,156,134,.25);
+    color-scheme:light;
+  }}
+  :root[data-theme="light"]{
+    --bg-base:#F4F6F9; --bg-surface:#FFFFFF; --bg-elevated:#FFFFFF;
+    --border:#DCE2EA; --text:#1B2430; --muted:#6B7686; --muted2:#3B4556;
+    --brand:#7C6CF0; --amber:#B8790A; --teal:#0E9C86; --blue:#3D66C9; --crit:#C23B32;
+    --shadow:0 10px 24px rgba(20,30,45,.08);
+    --grad-sidebar-1:#FFFFFF; --grad-sidebar-2:#EEF1F5;
+    --grad-header-1:#FFFFFF; --grad-header-2:#F2F4F7;
+    --grad-card-1:#FFFFFF; --grad-card-2:#F7F9FB;
+    --grad-mini-1:#FFFFFF; --grad-mini-2:#F0F3F6;
+    --overlay-1:rgba(15,25,40,.035); --overlay-2:rgba(15,25,40,.07);
+    --hover-border:#C4CDD9; --card-hover-shadow:rgba(30,40,60,.14);
+    --brand-soft:rgba(124,108,240,.07); --brand-line:rgba(124,108,240,.25);
+    --teal-soft:rgba(14,156,134,.08); --teal-line:rgba(14,156,134,.25);
+    color-scheme:light;
+  }
+  :root[data-theme="dark"]{ color-scheme:dark; }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;}
+  }
+  :focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:4px;}
+  body{margin:0;background:var(--bg-base);color:var(--text);font-family:'Inter',system-ui,sans-serif;}
+  .disp{font-family:'Oswald','Arial Narrow',sans-serif;letter-spacing:.02em;}
+  .mono{font-family:'IBM Plex Mono',ui-monospace,monospace;letter-spacing:.12em;}
+  .wrap{max-width:1280px;margin:0 auto;padding-inline:24px;}
+  .app-shell{display:flex;min-height:100%;background:var(--bg-base);}
+  .sidebar{width:230px;flex-shrink:0;background:linear-gradient(180deg,var(--grad-sidebar-1) 0%,var(--grad-sidebar-2) 100%);border-right:1px solid var(--border);padding:24px 18px;position:relative;}
+  .sidebar::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at top left, rgba(124,108,240,.12), transparent 32%);pointer-events:none;}
+  .sidebar-inner{position:sticky;top:24px;z-index:1;display:flex;flex-direction:column;gap:0;}
+  .nav-title{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:20px;padding-left:8px;}
+  .nav-group{display:flex;flex-direction:column;gap:8px;}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid transparent;border-radius:8px;color:var(--muted2);background:transparent;transition:all .2s ease;cursor:pointer;font:inherit;font-size:14px;text-align:left;}
+  .nav-item.active{background:var(--brand-soft);border-color:var(--brand-line);color:var(--text);}
+  .nav-item:hover{background:var(--overlay-1);border-color:var(--border);}
+  .nav-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+  .mini-card{margin-top:28px;border:1px solid var(--border);border-radius:10px;padding:12px;background:linear-gradient(180deg,var(--grad-mini-1),var(--grad-mini-2));box-shadow:var(--shadow);}
+  .mini-card .small{font-size:10px;color:var(--muted);font-family:'IBM Plex Mono',monospace;letter-spacing:.16em;text-transform:uppercase;}
+  .mini-card .big{font-size:22px;font-family:'Oswald',sans-serif;margin-top:8px;color:var(--teal);}
+  .main-panel{flex:1;min-width:0;background:var(--bg-base);}
+  .header{position:relative;overflow:hidden;border-bottom:1px solid var(--border);background:linear-gradient(180deg,var(--grad-header-1) 0%,var(--grad-header-2) 100%);box-shadow:inset 0 -1px 0 var(--overlay-1);}
+  .header .wrap{padding-block:26px 20px;position:relative;}
+  .lockpattern{position:absolute;inset:0;display:flex;flex-wrap:wrap;gap:40px;padding:24px;opacity:.035;pointer-events:none;color:var(--muted);}
+  .radialdeco{position:absolute;inset:0;pointer-events:none;opacity:.08;background:radial-gradient(circle at 15% 30%, var(--brand) 0, transparent 38%),radial-gradient(circle at 85% 70%, var(--teal) 0, transparent 34%);}
+  @keyframes scan{0%{transform:translateY(-100%);opacity:0;}15%{opacity:1;}100%{transform:translateY(2200%);opacity:0;}}
+  .scanline{position:absolute;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--brand),transparent);animation:scan 2.4s ease-out 1;}
+  .brandmark{display:flex;align-items:baseline;font-family:'Oswald',sans-serif;font-size:18px;line-height:1;letter-spacing:.02em;}
+  .brandmark b{color:var(--brand);font-weight:600;}
+  .footer-brand{display:flex;align-items:center;gap:8px;margin-bottom:16px;flex-wrap:wrap;}
+  .pill{font-family:'IBM Plex Mono',monospace;font-size:11px;padding:6px 10px;border-radius:6px;border:1px solid var(--border);color:var(--muted);background:var(--overlay-1);cursor:pointer;transition:all .15s ease;}
+  .pill.active{border-color:var(--brand);color:var(--brand);background:var(--brand-soft);}
+  .pill:hover:not(.active){border-color:var(--hover-border);transform:translateY(-1px);}
+  .toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:18px;}
+  .toolbar-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .status-chip{display:inline-flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--teal-line);background:var(--teal-soft);border-radius:999px;color:var(--teal);font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;}
+  .action-btn{display:inline-flex;align-items:center;padding:7px 12px;border:1px solid var(--border);border-radius:6px;background:var(--overlay-1);color:var(--muted2);font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;}
+  .action-btn option{background:var(--bg-elevated);color:var(--text);}
+  .card{position:relative;border:1px solid var(--border);border-radius:8px;background:linear-gradient(180deg,var(--grad-card-1) 0%,var(--grad-card-2) 100%);padding:16px;box-shadow:var(--shadow);transition:transform .2s ease, border-color .2s ease, box-shadow .2s ease;min-width:0;}
+  .card:hover{transform:translateY(-1px);border-color:var(--hover-border);box-shadow:0 16px 30px var(--card-hover-shadow);}
+  .card .br{position:absolute;width:12px;height:12px;border-color:var(--brand);opacity:0;transition:opacity .2s ease;pointer-events:none;}
+  .card:hover .br{opacity:1;}
+  .br.tl{top:-1px;left:-1px;border-top:1px solid;border-left:1px solid;}
+  .br.tr{top:-1px;right:-1px;border-top:1px solid;border-right:1px solid;}
+  .br.bl{bottom:-1px;left:-1px;border-bottom:1px solid;border-left:1px solid;}
+  .br.br2{bottom:-1px;right:-1px;border-bottom:1px solid;border-right:1px solid;}
+  .eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.2em;color:var(--brand);}
+  .sectitle{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px;}
+  .sectitle h2{font-family:'Oswald',sans-serif;font-size:20px;margin:2px 0;font-weight:500;letter-spacing:.02em;text-wrap:balance;}
+  .sectitle .sub{font-size:12px;color:var(--muted);}
+  .kpigrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+  @media(min-width:768px){.kpigrid{grid-template-columns:repeat(3,minmax(0,1fr));}}
+  @media(min-width:1180px){.kpigrid{grid-template-columns:repeat(6,minmax(0,1fr));}}
+  .grid2{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;}
+  @media(min-width:900px){.grid2{grid-template-columns:repeat(2,minmax(0,1fr));}}
+  .kval{font-family:'Oswald',sans-serif;font-size:28px;line-height:1.1;letter-spacing:.02em;font-variant-numeric:tabular-nums;}
+  .badge{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--border);border-radius:999px;padding:2px 8px;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);background:var(--overlay-1);}
+  .barrow{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+  .barrow .lbl{width:190px;flex-shrink:0;font-size:12px;color:var(--muted2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .barrow .track{flex:1;height:9px;border-radius:99px;background:linear-gradient(90deg, var(--overlay-1), var(--overlay-2));overflow:hidden;border:1px solid var(--overlay-1);}
+  .barrow .fill{height:100%;border-radius:99px;transition:width .3s ease;}
+  .barrow .val{width:56px;flex-shrink:0;text-align:right;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted);}
+  .barrow.clickable{cursor:pointer;}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;}
+  .legend span{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);}
+  .dot{width:8px;height:8px;border-radius:99px;display:inline-block;}
+  .insight{display:flex;gap:12px;align-items:flex-start;}
+  @media(min-width:900px){.grid2 > .insight:last-child:nth-child(odd){grid-column:1 / -1;}}
+  .insight p{font-size:14px;color:var(--muted2);margin:0;line-height:1.5;}
+  .footnote{font-size:11px;color:var(--muted);margin-top:10px;line-height:1.5;}
+  .heat-scroll{overflow-x:auto;}
+  .heat-inner{min-width:520px;}
+  .heat-head,.heat-row{display:grid;gap:3px;align-items:center;margin-top:3px;}
+  .heat-head div{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);text-align:center;}
+  .heat-lab{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left !important;}
+  .heat-cell{height:24px;border-radius:3px;display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--on-brand);}
+  .heat-cell.vazio{background:var(--overlay-1);border:1px dashed var(--border);}
+  .dias{display:flex;align-items:flex-end;justify-content:center;gap:4px;min-height:200px;}
+  .dias .col{flex:1;min-width:0;max-width:96px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:200px;cursor:pointer;border-radius:4px;}
+  .dias .bar{width:70%;border-radius:3px 3px 0 0;transition:all .2s;}
+  .dias .t{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);margin-bottom:4px;}
+  .dias .d{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);margin-top:6px;}
+  .fotos{display:grid;gap:16px;}
+  .par{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;}
+  @media(min-width:900px){.par{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}}
+  .par figure{margin:0;display:grid;gap:6px;}
+  .par img{width:100%;max-width:100%;aspect-ratio:514/278;object-fit:cover;border-radius:6px;border:1px solid var(--border);display:block;background:var(--bg-elevated);}
+  .par img.mosaico{aspect-ratio:auto;height:auto;object-fit:contain;}
+  .par.unica{grid-template-columns:minmax(0,1fr);max-width:760px;}
+  .par figcaption{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;}
+  .par-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:8px;}
+  .par-head h3{font-family:'Oswald',sans-serif;font-weight:500;font-size:17px;margin:0;letter-spacing:.02em;}
+  .par-nota{font-size:13px;color:var(--muted2);margin:0 0 12px;line-height:1.5;max-width:80ch;}
+  .oc-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:22px;}
+  @media(min-width:900px){.oc-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+  .oc-cat{display:flex;align-items:center;gap:8px;margin:6px 0 10px;font-family:'Oswald',sans-serif;font-size:16px;letter-spacing:.03em;}
+  .oc-cat .n{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);}
+  .oc-card{display:grid;gap:10px;align-content:start;}
+  .oc-card img{width:100%;max-width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;border:1px solid var(--border);display:block;background:var(--bg-elevated);}
+  .oc-meta{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;}
+  .oc-card h3{font-family:'Oswald',sans-serif;font-weight:500;font-size:16px;margin:0;letter-spacing:.02em;}
+  .oc-card p{font-size:13px;color:var(--muted2);margin:0;line-height:1.5;}
+  .oc-pill{cursor:pointer;}
+  .search{font:inherit;font-size:13px;padding:8px 10px;border:1px solid var(--border);border-radius:6px;background:var(--overlay-1);color:var(--text);width:100%;max-width:320px;}
+  .table-box{max-height:440px;overflow:auto;margin-top:12px;border:1px solid var(--border);border-radius:6px;}
+  .tabela{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums;}
+  .tabela th{position:sticky;top:0;background:var(--bg-elevated);text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:500;white-space:nowrap;}
+  .tabela td{padding:7px 10px;border-bottom:1px solid var(--border);color:var(--muted2);}
+  .tabela tr:hover td{background:var(--overlay-1);}
+  .ok{display:inline-flex;align-items:center;gap:6px;color:var(--teal);font-family:'IBM Plex Mono',monospace;font-size:11px;}
+  .ok::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 8px var(--teal);}
+  .filter-chip{display:inline-flex;align-items:center;gap:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;padding:5px 6px 5px 10px;border-radius:999px;border:1px solid var(--brand-line);background:var(--brand-soft);color:var(--text);}
+  .filter-chip .k{color:var(--muted);text-transform:uppercase;font-size:10px;letter-spacing:.12em;}
+  .filter-chip button{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;border:none;background:var(--overlay-2);color:var(--muted2);cursor:pointer;font-size:11px;line-height:1;}
+  .filter-chip button:hover{background:var(--brand);color:var(--on-brand);}
+  .logo-box{width:100%;height:48px;display:flex;align-items:center;}
+  .logo-box img{max-width:100%;max-height:100%;object-fit:contain;object-position:left center;}
+  .theme-toggle{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--border);border-radius:999px;padding:5px 10px;background:var(--overlay-1);color:var(--muted2);font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.06em;cursor:pointer;}
+  .theme-toggle-dot{width:7px;height:7px;border-radius:50%;background:var(--amber);flex-shrink:0;}
+  section{margin-bottom:40px;scroll-margin-top:16px;}
+  h1.title{font-family:'Oswald',sans-serif;font-size:32px;margin:0;color:var(--text);line-height:1.05;font-weight:600;letter-spacing:.02em;text-wrap:balance;}
+  @media(min-width:768px){h1.title{font-size:36px;}}
+  @media (max-width: 920px){
+    .app-shell{flex-direction:column;}
+    .sidebar{width:100%;border-right:none;border-bottom:1px solid var(--border);padding:16px;}
+    .sidebar-inner{position:static;flex-direction:row;align-items:center;flex-wrap:wrap;gap:12px;}
+    .sidebar-brand{flex-direction:row !important;align-items:center !important;margin-bottom:0 !important;width:100%;}
+    .logo-box{width:140px;height:36px;}
+    .nav-title{display:none;}
+    .nav-group{flex-direction:row;flex-wrap:wrap;gap:8px;}
+    .nav-item{padding:8px 10px;font-size:12px;}
+    .mini-card{margin-top:0;margin-left:auto;}
+    .wrap{padding-inline:16px;}
+  }
+  @media (max-width: 640px){
+    .header .wrap{padding-block:16px;}
+    h1.title{font-size:26px;}
+    .barrow .lbl{width:120px;}
+    .esconde-sm{display:none;}
+    .dias .t{display:none;}
+  }
+  /* Embutido no Dashboard de Eventos (?embed=1): o site já tem menu lateral e marca */
+  .embed .sidebar,.embed .header .footer-brand{display:none;}
+  .embed .header .wrap{padding-block:18px 16px;}
+  /* Exportação em PDF (A4 deitado, tema escuro, sem menu e sem controles de filtro) */
+  @page{size:A4 landscape;margin:0;}
+  @media print{
+    /* layout de tela larga (igual ao PDF original), independente da largura que o navegador usa para imprimir */
+    html{zoom:.72;}
+    .kpigrid{grid-template-columns:repeat(6,minmax(0,1fr));}
+    .grid2,.par,.oc-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+    .par.unica{grid-template-columns:minmax(0,1fr);}
+    html,body{-webkit-print-color-adjust:exact;print-color-adjust:exact;background:var(--bg-base);}
+    .sidebar,.lockpattern,.scanline,#setorFiltros,#turnoSelect,#filtrosAtivos,.search,#ocResumo{display:none !important;}
+    .app-shell{display:block;}
+    .wrap{max-width:none;padding-inline:28px;}
+    .card{break-inside:avoid;box-shadow:none;}
+    #registros .card{break-inside:auto;}
+    .card:hover{transform:none;}
+    .sectitle{break-after:avoid;}
+    .table-box{max-height:none;overflow:visible;}
+    .tabela tr{break-inside:avoid;}
+    .tabela th{position:static;}
+    .heat-inner{min-width:0;}
+  }
+</style>
+</head>
+<body>
+<div class="demo-badge" role="note" title="Projeto de portfólio: nenhum dado real de clientes é exibido">DEMONSTRAÇÃO — dados fictícios</div>
+
+
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+      <div class="footer-brand sidebar-brand" style="margin-bottom:28px;flex-direction:column;align-items:flex-start;gap:10px;">
+        <div class="logo-box"><img id="logoImg" src="../../../assets/logo-branco.svg" alt="Central de Monitoramento"></div>
+        <button class="theme-toggle" id="themeToggle" type="button"><span class="theme-toggle-dot"></span><span id="themeToggleLabel">ver modo claro</span></button>
+      </div>
+      <div class="nav-title">Navegação</div>
+      <nav class="nav-group" id="nav">
+        <button class="nav-item active" type="button" data-target="#overview"><span class="nav-dot" style="background:var(--brand)"></span><span>Visão geral</span></button>
+        <button class="nav-item" type="button" data-target="#evolucao"><span class="nav-dot" style="background:var(--crit)"></span><span>Evolução da obra</span></button>
+        <button class="nav-item" type="button" data-target="#rondas"><span class="nav-dot" style="background:var(--teal)"></span><span>Rondas</span></button>
+        <button class="nav-item" type="button" data-target="#disponibilidade"><span class="nav-dot" style="background:var(--blue)"></span><span>Disponibilidade</span></button>
+        <button class="nav-item" type="button" data-target="#setores"><span class="nav-dot" style="background:var(--amber)"></span><span>Setores</span></button>
+        <button class="nav-item" type="button" data-target="#registros"><span class="nav-dot" style="background:var(--muted2)"></span><span>Registros</span></button>
+      </nav>
+      <div class="mini-card"><div class="small">Câmeras</div><div class="big" id="miniStatus">—</div></div>
+    </div>
+  </aside>
+
+  <div class="main-panel">
+    <div class="header">
+      <div class="radialdeco"></div>
+      <div class="lockpattern" id="lockpattern"></div>
+      <div class="scanline"></div>
+      <div class="wrap">
+        <div class="footer-brand">
+          <div class="brandmark"><span>central de&nbsp;</span><b>monitoramento</b></div>
+          <span style="height:12px;width:1px;background:var(--border);"></span>
+          <span class="mono" style="font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);">Relatório de obra · versão de demonstração</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+          <span style="height:8px;width:8px;border-radius:99px;background:var(--teal);box-shadow:0 0 8px var(--teal);"></span>
+          <span class="mono" style="font-size:11px;text-transform:uppercase;letter-spacing:.25em;color:var(--teal);">Monitoramento 24h · CFTV / IA</span>
+        </div>
+        <h1 class="title" id="tituloObra">—</h1>
+        <p style="font-size:14px;margin:6px 0 0;max-width:680px;color:var(--muted);line-height:1.5;" id="subtitulo">—</p>
+        <div class="toolbar">
+          <div id="setorFiltros" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+          <div class="toolbar-right">
+            <span class="status-chip"><span style="width:7px;height:7px;border-radius:50%;background:var(--teal);display:inline-block;box-shadow:0 0 10px var(--teal);"></span><span id="chipStatus">—</span></span>
+            <select id="turnoSelect" class="action-btn" aria-label="Filtrar por turno da ronda">
+              <option value="">Todos os turnos</option>
+              <option value="Manhã">Manhã</option>
+              <option value="Meio do dia">Meio do dia</option>
+              <option value="Tarde">Tarde</option>
+            </select>
+          </div>
+        </div>
+        <div id="filtrosAtivos" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;"></div>
+      </div>
+    </div>
+
+    <div class="wrap" style="padding-block:32px;">
+
+      <section id="overview">
+        <div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+          <span class="badge" style="border-color:var(--teal-line);color:var(--teal);background:var(--teal-soft);flex-shrink:0;">dados dos relatórios diários</span>
+          <span style="font-size:12px;color:var(--muted2);line-height:1.5;flex:1;min-width:220px;" id="overviewTexto">—</span>
+        </div>
+        <div class="kpigrid" id="kpiGrid"></div>
+      </section>
+
+      <section id="evolucao">
+        <div class="sectitle"><div><div class="eyebrow">Registro visual</div><h2>Evolução da obra pelas câmeras</h2></div><div class="sub" id="fotosSub">—</div></div>
+        <div class="fotos" id="fotos"></div>
+        <div id="ocBloco">
+        <div class="sectitle" style="margin-top:28px;"><div><div class="eyebrow">Registros das câmeras</div><h2>O que o monitoramento registrou no período</h2></div><div class="sub">imagens extraídas dos relatórios diários · clique numa categoria para filtrar</div></div>
+        <div id="ocResumo" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;"></div>
+        <div id="ocorr"></div>
+        </div>
+
+        <div id="iaBloco">
+        <div class="sectitle" id="iaTitulo" style="margin-top:28px;"><div><div class="eyebrow">Análise de vídeo · VMS</div><h2 id="iaH2">Detecções de IA nas câmeras</h2></div><div class="sub" id="iaSub">—</div></div>
+        <div class="kpigrid" id="iaKpis" style="margin-bottom:16px;"></div>
+        <div class="grid2" style="margin-bottom:16px;">
+          <div class="card"><span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br br2"></span>
+            <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">Alertas de EPI por dia</div>
+            <div id="iaDias"></div>
+          </div>
+          <div class="card"><span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br br2"></span>
+            <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">Alertas de EPI por câmera</div>
+            <div id="iaCams"></div>
+          </div>
+        </div>
+        <div class="card"><span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br br2"></span>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">Alertas de EPI por hora do dia · cada número é a quantidade de alertas naquela hora</div>
+          <div class="heat-scroll"><div class="heat-inner" id="iaHeat"></div></div>
+          <div class="footnote" id="iaNota">—</div>
+        </div>
+        </div>
+      </section>
+
+      <section id="leitura">
+        <div class="sectitle"><div><div class="eyebrow">Leitura automática</div><h2>Destaques do período</h2></div></div>
+        <div class="grid2" id="insightsGrid"></div>
+      </section>
+
+      <section id="rondas">
+        <div class="sectitle">
+          <div><div class="eyebrow">Rotina operacional</div><h2>Duração e horário de cada ronda</h2></div>
+          <div class="sub" id="rondasSub">clique numa barra para filtrar o dia</div>
+        </div>
+        <div class="card"><span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br br2"></span>
+          <div id="diasChart"></div>
+          <div class="legend" id="turnoLegend"></div>
+          <div class="footnote">Altura da barra: minutos entre a primeira captura e a última impressão do relatório. Acima da barra, o horário de início.</div>
+        </div>
+      </section>
+
+      <section>
+        <div class="sectitle">
+          <div><div class="eyebrow">Rotina operacional</div><h2>Concentração das capturas por dia e hora</h2></div>
+          <div class="sub">cada número é a quantidade de setores capturados naquela hora</div>
+        </div>
+        <div class="card"><span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br br2"></span>
+          <div class="heat-scroll"><div class="heat-inner" id="heatHora"></div></div>
+        </div>
+      </section>
+
+      <section id="disponibilidade">
+        <div class="sectitle">
+          <div><div class="eyebrow">Disponibilidade</div><h2>Matriz setor × dia</h2></div>
+          <div class="sub">verde: todas as câmeras online · tracejado: setor fora do relatório</div>
+        </div>
+        <div class="card"><span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br br2"></span>
+          <div class="heat-scroll"><div class="heat-inner" id="matriz"></div></div>
+        </div>
+      </section>
+
+      <section id="setores">
+        <div class="sectitle"><div><div class="eyebrow">Cobertura</div><h2>Setores e turnos</h2></div><div class="sub">clique num setor para filtrar</div></div>
+        <div class="grid2">
+          <div class="card"><span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br br2"></span>
+            <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">Verificações por setor</div>
+            <div id="setoresRank"></div>
+            <div class="footnote" id="notaSetores" hidden></div>
+          </div>
+          <div class="card"><span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br br2"></span>
+            <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">Rondas por turno</div>
+            <div id="turnosRank"></div>
+            <div style="font-size:12px;color:var(--muted);margin:18px 0 10px;">Rondas por dia da semana</div>
+            <div id="semanaRank"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="registros">
+        <div class="sectitle"><div><div class="eyebrow">Base de dados</div><h2>Todas as verificações</h2></div><div class="sub" id="regSub">—</div></div>
+        <div class="card"><span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br br2"></span>
+          <input class="search" id="busca" type="search" placeholder="Buscar por data, setor ou turno…" aria-label="Buscar nas verificações">
+          <div class="table-box">
+            <table class="tabela">
+              <thead><tr><th>Data</th><th class="esconde-sm">Dia</th><th>Setor</th><th>Captura</th><th class="esconde-sm">Impressão</th><th class="esconde-sm">Turno</th><th class="esconde-sm col-cams">Câmeras</th><th>Situação</th></tr></thead>
+              <tbody id="tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section style="border-top:1px solid var(--border);padding-top:24px;margin-bottom:0;">
+        <div class="footer-brand">
+          <div class="brandmark" style="font-size:14px;"><span style="color:var(--muted);">central de&nbsp;</span><b>monitoramento</b></div>
+          <span class="mono" style="font-size:10px;color:var(--muted);">· Demonstração com dados fictícios · Desenvolvido por Magno Lima Moura</span>
+        </div>
+        <div style="font-size:11px;line-height:1.6;max-width:760px;color:var(--muted);" id="rodapeTexto"></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+/* Dados gerados por gerar_relatorio.py — não editar à mão (rode o gerador de novo). */
+/* DADOS FICTÍCIOS (demonstração) */
+const CFG = {"titulo": "Monitoramento de Obra — Ramal Ferroviário Jaguaribe – Trechos 3 e 4", "cliente": "Trilhos do Jaguaribe S.A.", "cliente_curto": "cliente Trilhos do Jaguaribe S.A.", "alias": {}, "ordem": ["Pátio Russas", "Trecho 3 – Estaca 310", "Trecho 3 – Ponte", "Trecho 4 – Estaca 520", "Usina de Brita"], "encurtar": [], "nota_setores": "", "metodologia": "dados fictícios gerados para a versão de demonstração. Cada página do relatório diário corresponde a um setor e foi contada como uma verificação; a duração da ronda vai da primeira captura à última impressão do dia.", "observacoes": ["As imagens são ilustrações geradas para o portfólio — não são capturas reais de câmeras."], "insights": []};
+const VERIF = [{"data": "2026-11-16", "dia": "seg", "setor": "Pátio Russas", "cap": "07:24", "imp": "07:26", "op": "Diego Albuquerque", "online": 1, "sit": "Setor com monitoramento contínuo 24 horas. Todas as câmeras estão operacionais e online.", "fonte": "relatorio-diario_16-11.pdf", "turno": "Manhã", "cams": 6}, {"data": "2026-11-16", "dia": "seg", "setor": "Trecho 3 – Estaca 310", "cap": "07:27", "imp": "07:33", "op": "Diego Albuquerque", "online": 1, "sit": "Setor com monitoramento contínuo 24 horas. Todas as câmeras estão operacionais e online.", "fonte": "relatorio-diario_16-11.pdf", "turno": "Manhã", "cams": 8}, {"data": "2026-11-16", "dia": "seg", "setor": "Trecho 3 – Ponte", "cap": "07:36", "imp": "07:39", "op": "Diego Albuquerque", "online": 1, "sit": "Setor com monitoramento contínuo 24 horas. Todas as câmeras estão operacionais e online.", "fonte": "relatorio-diario_16-11.pdf", "turno": "Manhã", "cams": 4}, {"data": "2026-11-16", "dia": "seg", "setor": "Trecho 4 – Estaca 520", "cap": "07:39", "imp": "07:41", "op": "Diego Albuquerque", "online": 1, "sit": "Setor com monitoramento contínuo 24 horas. Todas as câmeras estão operacionais e online.", "fonte": "relatorio-diario_16-11.pdf", "turno": "Manhã", "cams": 6}, {"data": "2026-11-16", "dia": "seg", "setor": "Usina de Brita", "cap": "07:42", "imp": "07:46", "op": "Diego Albuquerque", "online": 1, "sit": "Setor com monitoramento contínuo 24 horas. Todas as câmeras estão operacionais e online.", "fonte": "relatorio-diario_16-11.pdf", "turno": "Manhã", "cams": 4}, {"data": "2026-11-17", "dia": "ter", "setor": "Pátio Russas", "cap": "11:32", "imp": "11:35", "op": "Bruno Teixeira", "online": 1, "sit": "Setor com monitoramento contínuo 24 horas. Todas as câmeras estão operacionais e online.", "fonte": "relatorio-diario_17-11.pdf", "turno": "Meio do dia", "cams": 4}, {"data": "2026-11-17", "dia": "ter", "setor": "Trecho 3 – Estaca 310", "cap": "11:37", "imp": "11:41", "op": "Bruno Teixeira", "online": 1, "sit": "Setor com monitoramento contínuo 24 horas. Todas as câmeras estão operacionais e online.", "fonte": "relatorio-diario_17-11.pdf", "turno": "Meio do dia", "cams": 4}, {"data": "2026-11-17", "dia": "ter", "setor": "Trecho 3 – Ponte", "cap": "11:41", "imp": "11:47", "op": "Bruno Teixeira", "online": 1, "sit": "Setor com monitoramento contínuo 24 horas. Todas as câmeras estão operacionais e online.", "fonte": "relatorio-diario_17-11.pdf", "turno": "Meio do dia", "cams": 4}, {"data": "2026-11-17", "dia": "ter", "setor": "Trecho 4 – Estaca 520", "cap": "11:49", "imp": "11:53", "op": "Bruno Teixeira", "online": 0, "sit": "Setor com monitoramento contínuo 24 horas. Uma ou mais câmeras sem comunicação no momento da captura.", "fonte": "relatorio-diario_17-11.pdf", "turno": "Meio do dia", "cams": 6}, {"data": "2026-11-17", "dia": "ter", "setor": "Usina de Brita", "cap": "11:53", "imp": "11:57", "op": "Bruno Teixeira", "online": 1, "sit": "Setor com monitoramento contínuo 24 horas. Todas as câmeras estão operacionais e online.", "fonte": "relatorio-diario_17-11.pdf", "turno": "Meio do dia", "cams": 4}, {"data": "2026-11-18", "dia": "qua", "setor": "Pátio Russas", "cap": "15:14", "imp": "15:19", "op": "Diego Albuquerque", "online": 1, "sit": "Setor com monitoramento contínuo 24 horas. Todas as câmeras estão operacionais e online.", "fonte": "relatorio-diario_18-11.pdf", "turno": "Tarde", "cams": 8}, {"data": "2026-11-18", "dia": "qua", "setor": "Trecho 3 – Estaca 310", "cap": "15:20", "imp": "15:25", "op": "Diego Albuquerque", "online": 1, "sit": "Setor com monitoramento contínuo 24 horas. Todas as câmeras estão operacionais e online.", "fonte": "relatorio-diario_18-11.pdf", "turno": "Tarde", "cams": 6}, {"data": "2026-11-18", "dia": "qua", "setor": "Trecho 3 – Ponte", "cap": "15:27", "imp": "15:31", "op": "Diego Albuquerque", "online": 1, "sit": "Setor com monitoramento contínuo 24 horas. Todas as câmeras estão operacionais e online.", "fonte": "relatorio-diario_18-11.pdf", "turno": "Tarde", "cams": 8}, {"data": "2026-11-18", "dia": "qua", "setor": "Trecho 4 – Estaca 520", "cap": "15:34", "imp": "15:37", "op": "Diego Albuquerque", "online": 1, "sit": "Setor com monitoramento contínuo 24 horas. Todas as câmeras estão operacionais e online.", "fonte": "relatorio-diario_18-11.pdf", "turno": "Tarde", "cams": 6}, {"data": "2026-11-18", "dia": "qua", "setor": "Usina de Brita", "cap": "15:39", "imp": "15:44", "op": "Diego Albuquerque", "online": 1, "sit": "Setor com monitoramento contínuo 24 horas. Todas as câmeras estão operacionais e online.", "fonte": "relatorio-diario_18-11.pdf", "turno": "Tarde", "cams": 8}, {"data": "2026-11-19", "dia": "qui", "setor": "Pátio Russas", "cap": "07:38", "imp": "07:40", "op": "Diego Albuquerque", "online": 1, "sit": "Setor com monitoramento contínuo 24 horas. Todas as câmeras estão operacionais e online.", "fonte": "relatorio-diario_19-11.pdf", "turno": "Manhã", "cams": 6}, {"data": "2026-11-19", "dia": "qui", "setor": "Trecho 3 – Estaca 310", "cap": "07:41", "imp": "07:45", "op": "Diego Albuquerque", "online": 1, "sit": "Setor com monitoramento contínuo 24 horas. Todas as câmeras estão operacionais e online.", "fonte": "relatorio-diario_19-11.pdf", "turno": "Manhã", "cams": 6}, {"data": "2026-11-19", "dia": "qui", "setor": "Trecho 3 – Ponte", "cap": "07:47", "imp": "07:52", "op": "Diego Albuquerque", "online": 1, "sit": "Setor com monitoramento contínuo 24 horas. Todas as câmeras estão operacionais e online.", "fonte": "relatorio-diario_19-11.pdf", "turno": "Manhã", "cams": 8}, {"data": "2026-11-19", "dia": "qui", "setor": "Trecho 4 – Estaca 520", "cap": "07:52", "imp": "07:56", "op": "Diego Albuquerque", "online": 1, "sit": "Setor com monitoramento contínuo 24 horas. Todas as câmeras estão operacionais e online.", "fonte": "relatorio-diario_19-11.pdf", "turno": "Manhã", "cams": 6}, {"data": "2026-11-19", "dia": "qui", "setor": "Usina de Brita", "cap": "07:56", "imp": "07:59", "op": "Diego Albuquerque", "online": 1, "sit": "Setor com monitoramento contínuo 24 horas. Todas as câmeras estão operacionais e online.", "fonte": "relatorio-diario_19-11.pdf", "turno": "Manhã", "cams": 6}, {"data": "2026-11-20", "dia": "sex", "setor": "Pátio Russas", "cap": "07:19", "imp": "07:23", "op": "Ana Paula Rocha", "online": 1, "sit": "Setor com monitoramento contínuo 24 horas. Todas as câmeras estão operacionais e online.", "fonte": "relatorio-diario_20-11.pdf", "turno": "Manhã", "cams": 6}, {"data": "2026-11-20", "dia": "sex", "setor": "Trecho 3 – Estaca 310", "cap": "07:23", "imp": "07:26", "op": "Ana Paula Rocha", "online": 1, "sit": "Setor com monitoramento contínuo 24 horas. Todas as câmeras estão operacionais e online.", "fonte": "relatorio-diario_20-11.pdf", "turno": "Manhã", "cams": 8}, {"data": "2026-11-20", "dia": "sex", "setor": "Trecho 3 – Ponte", "cap": "07:27", "imp": "07:29", "op": "Ana Paula Rocha", "online": 1, "sit": "Setor com monitoramento contínuo 24 horas. Todas as câmeras estão operacionais e online.", "fonte": "relatorio-diario_20-11.pdf", "turno": "Manhã", "cams": 6}, {"data": "2026-11-20", "dia": "sex", "setor": "Trecho 4 – Estaca 520", "cap": "07:30", "imp": "07:35", "op": "Ana Paula Rocha", "online": 1, "sit": "Setor com monitoramento contínuo 24 horas. Todas as câmeras estão operacionais e online.", "fonte": "relatorio-diario_20-11.pdf", "turno": "Manhã", "cams": 6}, {"data": "2026-11-20", "dia": "sex", "setor": "Usina de Brita", "cap": "07:35", "imp": "07:40", "op": "Ana Paula Rocha", "online": 0, "sit": "Setor com monitoramento contínuo 24 horas. Uma ou mais câmeras sem comunicação no momento da captura.", "fonte": "relatorio-diario_20-11.pdf", "turno": "Manhã", "cams": 6}, {"data": "2026-11-21", "dia": "sáb", "setor": "Pátio Russas", "cap": "06:58", "imp": "07:01", "op": "Diego Albuquerque", "online": 0, "sit": "Setor com monitoramento contínuo 24 horas. Uma ou mais câmeras sem comunicação no momento da captura.", "fonte": "relatorio-diario_21-11.pdf", "turno": "Manhã", "cams": 8}, {"data": "2026-11-21", "dia": "sáb", "setor": "Trecho 3 – Estaca 310", "cap": "07:04", "imp": "07:09", "op": "Diego Albuquerque", "online": 1, "sit": "Setor com monitoramento contínuo 24 horas. Todas as câmeras estão operacionais e online.", "fonte": "relatorio-diario_21-11.pdf", "turno": "Manhã", "cams": 6}, {"data": "2026-11-21", "dia": "sáb", "setor": "Trecho 3 – Ponte", "cap": "07:12", "imp": "07:16", "op": "Diego Albuquerque", "online": 1, "sit": "Setor com monitoramento contínuo 24 horas. Todas as câmeras estão operacionais e online.", "fonte": "relatorio-diario_21-11.pdf", "turno": "Manhã", "cams": 4}, {"data": "2026-11-21", "dia": "sáb", "setor": "Trecho 4 – Estaca 520", "cap": "07:19", "imp": "07:23", "op": "Diego Albuquerque", "online": 1, "sit": "Setor com monitoramento contínuo 24 horas. Todas as câmeras estão operacionais e online.", "fonte": "relatorio-diario_21-11.pdf", "turno": "Manhã", "cams": 6}, {"data": "2026-11-21", "dia": "sáb", "setor": "Usina de Brita", "cap": "07:23", "imp": "07:26", "op": "Diego Albuquerque", "online": 1, "sit": "Setor com monitoramento contínuo 24 horas. Todas as câmeras estão operacionais e online.", "fonte": "relatorio-diario_21-11.pdf", "turno": "Manhã", "cams": 8}, {"data": "2026-11-22", "dia": "dom", "setor": "Pátio Russas", "cap": "11:32", "imp": "11:36", "op": "Diego Albuquerque", "online": 1, "sit": "Setor com monitoramento contínuo 24 horas. Todas as câmeras estão operacionais e online.", "fonte": "relatorio-diario_22-11.pdf", "turno": "Meio do dia", "cams": 8}, {"data": "2026-11-22", "dia": "dom", "setor": "Trecho 3 – Estaca 310", "cap": "11:36", "imp": "11:38", "op": "Diego Albuquerque", "online": 0, "sit": "Setor com monitoramento contínuo 24 horas. Uma ou mais câmeras sem comunicação no momento da captura.", "fonte": "relatorio-diario_22-11.pdf", "turno": "Meio do dia", "cams": 6}, {"data": "2026-11-22", "dia": "dom", "setor": "Trecho 3 – Ponte", "cap": "11:38", "imp": "11:44", "op": "Diego Albuquerque", "online": 1, "sit": "Setor com monitoramento contínuo 24 horas. Todas as câmeras estão operacionais e online.", "fonte": "relatorio-diario_22-11.pdf", "turno": "Meio do dia", "cams": 6}, {"data": "2026-11-22", "dia": "dom", "setor": "Trecho 4 – Estaca 520", "cap": "11:46", "imp": "11:49", "op": "Diego Albuquerque", "online": 1, "sit": "Setor com monitoramento contínuo 24 horas. Todas as câmeras estão operacionais e online.", "fonte": "relatorio-diario_22-11.pdf", "turno": "Meio do dia", "cams": 6}, {"data": "2026-11-22", "dia": "dom", "setor": "Usina de Brita", "cap": "11:52", "imp": "11:57", "op": "Diego Albuquerque", "online": 1, "sit": "Setor com monitoramento contínuo 24 horas. Todas as câmeras estão operacionais e online.", "fonte": "relatorio-diario_22-11.pdf", "turno": "Meio do dia", "cams": 6}];
+const FOTOS = [{"setor": "Pátio Russas", "data": "2026-11-16", "camera": "mosaico de câmeras", "nota": "", "img": "../fotos/patio-russas_1116.svg", "recorte": false}, {"setor": "Pátio Russas", "data": "2026-11-22", "camera": "mosaico de câmeras", "nota": "", "img": "../fotos/patio-russas_1122.svg", "recorte": false}, {"setor": "Trecho 3 – Estaca 310", "data": "2026-11-16", "camera": "mosaico de câmeras", "nota": "", "img": "../fotos/trecho-3-estaca-310_1116.svg", "recorte": false}, {"setor": "Trecho 3 – Estaca 310", "data": "2026-11-22", "camera": "mosaico de câmeras", "nota": "", "img": "../fotos/trecho-3-estaca-310_1122.svg", "recorte": false}, {"setor": "Trecho 3 – Ponte", "data": "2026-11-16", "camera": "mosaico de câmeras", "nota": "", "img": "../fotos/trecho-3-ponte_1116.svg", "recorte": false}, {"setor": "Trecho 3 – Ponte", "data": "2026-11-22", "camera": "mosaico de câmeras", "nota": "", "img": "../fotos/trecho-3-ponte_1122.svg", "recorte": false}, {"setor": "Trecho 4 – Estaca 520", "data": "2026-11-16", "camera": "mosaico de câmeras", "nota": "", "img": "../fotos/trecho-4-estaca-520_1116.svg", "recorte": false}, {"setor": "Trecho 4 – Estaca 520", "data": "2026-11-22", "camera": "mosaico de câmeras", "nota": "", "img": "../fotos/trecho-4-estaca-520_1122.svg", "recorte": false}, {"setor": "Usina de Brita", "data": "2026-11-16", "camera": "mosaico de câmeras", "nota": "", "img": "../fotos/usina-de-brita_1116.svg", "recorte": false}, {"setor": "Usina de Brita", "data": "2026-11-22", "camera": "mosaico de câmeras", "nota": "", "img": "../fotos/usina-de-brita_1122.svg", "recorte": false}];
+const DESTAQUES = [];
+const OC_CATS = [{"k": "seg", "nome": "Segurança do trabalho", "cor": "var(--brand)"}, {"k": "ani", "nome": "Animais no perímetro", "cor": "var(--amber)"}, {"k": "mat", "nome": "Chegada de materiais e equipamentos", "cor": "var(--blue)"}, {"k": "ace", "nome": "Acesso, pessoas e veículos", "cor": "var(--teal)"}, {"k": "fre", "nome": "Frentes de serviço", "cor": "var(--muted)"}];
+const OCORR = [{"data": "2026-11-21", "hora": "14:40", "setor": "Pátio Russas", "cam": "CAM 01", "titulo": "Trabalho em altura sem linha de vida", "obs": "Atividade em altura sem linha de vida visível; registro enviado ao técnico de segurança.", "img": "../fotos/ocorrencia_16-22-11-2026_1.svg", "cat": "seg"}, {"data": "2026-11-17", "hora": "12:55", "setor": "Pátio Russas", "cam": "CAM 01", "titulo": "Jumento na faixa de obra", "obs": "Animal atravessando a faixa de servidão durante a escavação.", "img": "../fotos/ocorrencia_16-22-11-2026_2.svg", "cat": "ani"}, {"data": "2026-11-21", "hora": "11:45", "setor": "Usina de Brita", "cam": "CAM 05", "titulo": "Entrega de brita", "obs": "Caminhões basculantes descarregando agregado na usina.", "img": "../fotos/ocorrencia_16-22-11-2026_3.svg", "cat": "mat"}, {"data": "2026-11-22", "hora": "07:12", "setor": "Trecho 3 – Ponte", "cam": "CAM 03", "titulo": "Visita técnica", "obs": "Entrada de equipe de fiscalização acompanhada pelo encarregado.", "img": "../fotos/ocorrencia_16-22-11-2026_4.svg", "cat": "ace"}, {"data": "2026-11-18", "hora": "15:38", "setor": "Trecho 3 – Ponte", "cam": "CAM 03", "titulo": "Concretagem", "obs": "Concretagem de base com bomba-lança; atividade concluída no fim da tarde.", "img": "../fotos/ocorrencia_16-22-11-2026_5.svg", "cat": "fre"}, {"data": "2026-11-18", "hora": "10:07", "setor": "Trecho 4 – Estaca 520", "cam": "CAM 04", "titulo": "Trabalho em altura sem linha de vida", "obs": "Atividade em altura sem linha de vida visível; registro enviado ao técnico de segurança.", "img": "../fotos/ocorrencia_16-22-11-2026_6.svg", "cat": "seg"}, {"data": "2026-11-21", "hora": "16:55", "setor": "Trecho 4 – Estaca 520", "cam": "CAM 04", "titulo": "Animal solto no perímetro", "obs": "Bovino próximo à cerca do canteiro; vigilante acionado para conduzir o animal para fora.", "img": "../fotos/ocorrencia_16-22-11-2026_7.svg", "cat": "ani"}];
+const IA_EV = [["2026-11-16T06:00", "Trecho 3 – Estaca 310", "CAM 02", "epi"], ["2026-11-16T06:14", "Trecho 3 – Estaca 310", "CAM 02", "epi"], ["2026-11-16T06:53", "Trecho 3 – Ponte", "CAM 03", "epi"], ["2026-11-16T08:34", "Trecho 3 – Estaca 310", "CAM 02", "epi"], ["2026-11-16T08:57", "Trecho 3 – Estaca 310", "CAM 02", "epi"], ["2026-11-16T08:58", "Trecho 3 – Estaca 310", "CAM 02", "epi"], ["2026-11-16T09:14", "Trecho 3 – Ponte", "CAM 03", "epi"], ["2026-11-16T10:51", "Pátio Russas", "CAM 01", "epi"], ["2026-11-16T10:51", "Trecho 3 – Estaca 310", "CAM 02", "epi"], ["2026-11-16T12:08", "Trecho 3 – Ponte", "CAM 03", "epi"], ["2026-11-16T13:26", "Trecho 3 – Estaca 310", "CAM 02", "epi"], ["2026-11-16T15:24", "Trecho 3 – Ponte", "CAM 03", "epi"], ["2026-11-16T15:43", "Trecho 3 – Estaca 310", "CAM 02", "epi"], ["2026-11-17T06:04", "Trecho 3 – Ponte", "CAM 03", "epi"], ["2026-11-17T07:24", "Trecho 3 – Ponte", "CAM 03", "epi"], ["2026-11-17T07:50", "Pátio Russas", "CAM 01", "epi"], ["2026-11-17T08:31", "Trecho 3 – Ponte", "CAM 03", "epi"], ["2026-11-17T08:47", "Pátio Russas", "CAM 01", "epi"], ["2026-11-17T11:11", "Pátio Russas", "CAM 01", "epi"], ["2026-11-17T12:48", "Trecho 3 – Ponte", "CAM 03", "epi"], ["2026-11-17T13:53", "Trecho 3 – Ponte", "CAM 03", "epi"], ["2026-11-17T18:30", "Trecho 3 – Estaca 310", "CAM 02", "epi"], ["2026-11-17T23:18", "Usina de Brita", "CAM 05", "mov"], ["2026-11-18T07:09", "Pátio Russas", "CAM 01", "epi"], ["2026-11-18T07:51", "Trecho 3 – Estaca 310", "CAM 02", "epi"], ["2026-11-18T08:20", "Trecho 3 – Ponte", "CAM 03", "epi"], ["2026-11-18T08:58", "Trecho 3 – Estaca 310", "CAM 02", "epi"], ["2026-11-18T09:27", "Pátio Russas", "CAM 01", "epi"], ["2026-11-18T10:24", "Trecho 3 – Estaca 310", "CAM 02", "epi"], ["2026-11-18T13:01", "Pátio Russas", "CAM 01", "epi"], ["2026-11-18T14:02", "Pátio Russas", "CAM 01", "epi"], ["2026-11-18T15:30", "Trecho 3 – Estaca 310", "CAM 02", "epi"], ["2026-11-18T17:22", "Pátio Russas", "CAM 01", "epi"], ["2026-11-18T17:59", "Pátio Russas", "CAM 01", "epi"], ["2026-11-18T18:08", "Trecho 3 – Ponte", "CAM 03", "epi"], ["2026-11-18T18:18", "Trecho 3 – Estaca 310", "CAM 02", "epi"], ["2026-11-18T19:54", "Usina de Brita", "CAM 05", "mov"], ["2026-11-18T21:00", "Usina de Brita", "CAM 05", "mov"], ["2026-11-18T23:07", "Usina de Brita", "CAM 05", "mov"], ["2026-11-19T07:59", "Pátio Russas", "CAM 01", "epi"], ["2026-11-19T09:21", "Trecho 3 – Estaca 310", "CAM 02", "epi"], ["2026-11-19T10:09", "Trecho 3 – Estaca 310", "CAM 02", "epi"], ["2026-11-19T11:28", "Pátio Russas", "CAM 01", "epi"], ["2026-11-19T12:00", "Pátio Russas", "CAM 01", "epi"], ["2026-11-19T18:43", "Usina de Brita", "CAM 05", "mov"], ["2026-11-19T19:39", "Usina de Brita", "CAM 05", "mov"], ["2026-11-19T19:57", "Usina de Brita", "CAM 05", "mov"], ["2026-11-20T07:05", "Trecho 3 – Estaca 310", "CAM 02", "epi"], ["2026-11-20T12:09", "Trecho 3 – Ponte", "CAM 03", "epi"], ["2026-11-20T13:01", "Trecho 3 – Ponte", "CAM 03", "epi"], ["2026-11-20T13:04", "Trecho 3 – Estaca 310", "CAM 02", "epi"], ["2026-11-20T14:43", "Pátio Russas", "CAM 01", "epi"], ["2026-11-20T15:36", "Trecho 3 – Ponte", "CAM 03", "epi"], ["2026-11-20T17:56", "Pátio Russas", "CAM 01", "epi"], ["2026-11-20T20:27", "Usina de Brita", "CAM 05", "mov"], ["2026-11-21T06:08", "Trecho 3 – Estaca 310", "CAM 02", "epi"], ["2026-11-21T06:40", "Pátio Russas", "CAM 01", "epi"], ["2026-11-21T07:56", "Trecho 3 – Estaca 310", "CAM 02", "epi"], ["2026-11-21T08:01", "Trecho 3 – Ponte", "CAM 03", "epi"], ["2026-11-21T12:00", "Pátio Russas", "CAM 01", "epi"], ["2026-11-21T12:28", "Pátio Russas", "CAM 01", "epi"], ["2026-11-21T15:59", "Pátio Russas", "CAM 01", "epi"], ["2026-11-21T19:15", "Usina de Brita", "CAM 05", "mov"], ["2026-11-21T19:38", "Usina de Brita", "CAM 05", "mov"], ["2026-11-22T07:13", "Pátio Russas", "CAM 01", "epi"], ["2026-11-22T08:06", "Trecho 3 – Ponte", "CAM 03", "epi"], ["2026-11-22T08:46", "Pátio Russas", "CAM 01", "epi"], ["2026-11-22T09:17", "Pátio Russas", "CAM 01", "epi"], ["2026-11-22T09:44", "Trecho 3 – Estaca 310", "CAM 02", "epi"], ["2026-11-22T13:07", "Pátio Russas", "CAM 01", "epi"], ["2026-11-22T14:19", "Trecho 3 – Estaca 310", "CAM 02", "epi"], ["2026-11-22T14:29", "Trecho 3 – Ponte", "CAM 03", "epi"], ["2026-11-22T18:31", "Usina de Brita", "CAM 05", "mov"], ["2026-11-22T21:04", "Usina de Brita", "CAM 05", "mov"], ["2026-11-22T23:57", "Usina de Brita", "CAM 05", "mov"]];
+const NOTA_DIA = {};
+// ALIAS: setores renomeados durante a obra (nome no relatório → nome atual); os registros são unificados
+VERIF.forEach(r => { r.nomeRel = r.setor; if(CFG.alias && CFG.alias[r.setor]) r.setor = CFG.alias[r.setor]; });
+const fmt = n => n.toLocaleString('pt-BR');
+const pct = n => (n*100).toLocaleString('pt-BR',{maximumFractionDigits:1}) + '%';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toMin = h => { const [a,b] = h.split(':').map(Number); return a*60+b; };
+const hhmm = m => String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const ddmm = iso => iso.slice(8,10)+'/'+iso.slice(5,7);
+const ddmmaa = iso => ddmm(iso)+'/'+iso.slice(0,4);
+// nome curto do setor para botões e gráficos (remove prefixos repetitivos definidos por obra)
+const curto = s => (CFG.encurtar||[]).reduce((t,p) => t.startsWith(p) && t.length > p.length ? t.slice(p.length) : t, s);
+const TURNOS = ['Manhã','Meio do dia','Tarde'];
+const COR_TURNO = {'Manhã':'var(--amber)','Meio do dia':'var(--blue)','Tarde':'var(--brand)'};
+const ORDEM_SETOR = (CFG.ordem||[]).concat(VERIF.map(r => r.setor));
+const SETORES = [...new Set(ORDEM_SETOR)].filter(s => VERIF.some(r => r.setor === s));
+const DIAS_ALL = [...new Set(VERIF.map(r => r.data))].sort();
+const SEMANA = ['seg','ter','qua','qui','sex','sáb','dom'];
+const MESES_NOME = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+// contagem de câmeras só existe quando informada na configuração da obra
+const TEM_CAMS = VERIF.length > 0 && VERIF.every(r => typeof r.cams === 'number');
+const COR_VAR = {brand:'var(--brand)',amber:'var(--amber)',teal:'var(--teal)',blue:'var(--blue)',crit:'var(--crit)',muted:'var(--muted2)'};
+
+const ICONS = {
+  cal:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+  scan:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/></svg>',
+  shield:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>',
+  cam:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 7 16 12l7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>',
+  clock:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>',
+  pin:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>',
+  alert:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>',
+  lock:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>'
+};
+const BR = '<span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br br2"></span>';
+document.getElementById('lockpattern').innerHTML = Array.from({length:14}).map(()=>ICONS.lock).join('');
+
+let setorSel = null, diaSel = null, turnoSel = null;
+
+/* tema: mesmo comportamento do dashboard de eventos */
+const logoImg = document.getElementById('logoImg');
+function aplicarTema(t){
+  document.documentElement.setAttribute('data-theme', t);
+  logoImg.src = t === 'light' ? '../../../assets/logo-escuro.svg' : '../../../assets/logo-branco.svg';
+  document.getElementById('themeToggleLabel').textContent = t === 'light' ? 'ver modo escuro' : 'ver modo claro';
+  try{ localStorage.setItem('demo-tema', t); }catch(e){}
+}
+document.getElementById('themeToggle').onclick = () => aplicarTema(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
+(function(){ let t = 'dark'; try{ const s = localStorage.getItem('demo-tema'); if(s === 'light' || s === 'dark') t = s; }catch(e){} aplicarTema(t); })();
+
+/* embutido no Dashboard de Eventos: tema vem do site e a altura é avisada para o iframe crescer sem barra de rolagem própria */
+const PARAMS = new URLSearchParams(location.search);
+if(PARAMS.has('embed')){
+  document.documentElement.classList.add('embed');
+  const t = PARAMS.get('tema'); if(t === 'light' || t === 'dark') aplicarTema(t);
+  window.addEventListener('message', e => { if(e.data && e.data.tipo === 'tema') aplicarTema(e.data.tema); });
+  const avisar = () => parent.postMessage({tipo:'altura-obra', h: document.documentElement.scrollHeight}, '*');
+  if('ResizeObserver' in window) new ResizeObserver(avisar).observe(document.body);
+  window.addEventListener('load', avisar);
+}
+
+function filtradas(){
+  return VERIF.filter(r => (!setorSel || r.setor === setorSel) && (!diaSel || r.data === diaSel) && (!turnoSel || r.turno === turnoSel));
+}
+function rondas(rows){
+  const dias = [...new Set(rows.map(r => r.data))].sort();
+  return dias.map(d => {
+    const rs = rows.filter(r => r.data === d);
+    const ini = Math.min(...rs.map(r => toMin(r.cap))), fim = Math.max(...rs.map(r => toMin(r.imp)));
+    return {data:d, dia:rs[0].dia, ini, fim, dur:fim-ini, turno:rs[0].turno, setores:rs.length};
+  });
+}
+function tornarAtivavel(el, fn, pressed){
+  el.setAttribute('role','button'); el.setAttribute('tabindex','0'); el.setAttribute('aria-pressed', pressed ? 'true':'false');
+  el.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); fn(); } });
+  el.addEventListener('click', fn);
+}
+
+function kpiCard(icon,label,value,sub,accent,valColor){
+  return '<div class="card" style="min-height:118px;display:flex;flex-direction:column;gap:8px;">'+BR+
+    '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><span class="mono" style="font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);">'+label+'</span><span style="color:'+accent+';flex-shrink:0;">'+icon+'</span></div>'+
+    '<div class="kval"'+(valColor?' style="color:'+valColor+'"':'')+'>'+value+'</div>'+
+    '<div style="font-size:12px;color:var(--muted);">'+sub+'</div></div>';
+}
+
+// textos fixos da obra (título, rodapé, notas), vindos de CFG
+function renderTextos(){
+  document.getElementById('tituloObra').textContent = CFG.titulo;
+  document.getElementById('overviewTexto').textContent =
+    'Indicadores calculados a partir dos relatórios "Plataforma de Vídeo Monitoramento" enviados ao '+CFG.cliente_curto+'. Cada relatório traz um mosaico de câmeras por setor, com horário de captura, operador e situação.';
+  document.getElementById('fotosSub').textContent = FOTOS.some(f => f.recorte) ? 'câmera principal do mosaico · início × fim do período' : 'mosaico de câmeras · primeiro × último relatório do período';
+  const ns = document.getElementById('notaSetores');
+  if(CFG.nota_setores){ ns.textContent = CFG.nota_setores; ns.hidden = false; }
+  const p = s => '<strong style="color:var(--muted2);">'+s+'</strong> ';
+  const fontes = [...new Set(VERIF.map(r => r.op))].join(', ');
+  let html = p('Metodologia:')+esc(CFG.metodologia || ('os dados foram extraídos dos relatórios diários em PDF de '+CFG.cliente+'. Cada página do relatório corresponde a um setor e foi contada como uma verificação. A duração da ronda vai da primeira captura à última impressão do dia.'));
+  html += ' '+esc('Operador(es) nos relatórios: '+fontes+'.');
+  const obs = (CFG.observacoes||[]).slice();
+  obs.push('Os relatórios registram a situação das câmeras no momento da captura; quedas fora desse horário não aparecem nesta base.');
+  html += '<br><br>'+p('Observações:')+obs.map(esc).join('<br><br>');
+  document.getElementById('rodapeTexto').innerHTML = html;
+}
+
+function renderHeader(){
+  const all = rondas(VERIF);
+  document.getElementById('subtitulo').textContent =
+    CFG.cliente+' · relatórios diários de '+ddmm(DIAS_ALL[0])+' a '+ddmmaa(DIAS_ALL[DIAS_ALL.length-1])+
+    ' · '+fmt(all.length)+' relatórios, '+fmt(VERIF.length)+' verificações de setor.';
+  const on = VERIF.filter(r => r.online === 1).length / VERIF.length;
+  document.getElementById('chipStatus').textContent = pct(on)+' online';
+  document.getElementById('miniStatus').textContent = pct(on)+' online';
+  const el = document.getElementById('setorFiltros');
+  el.innerHTML = '<button class="pill'+(!setorSel?' active':'')+'" data-setor="">Todos os setores</button>' +
+    SETORES.map(s => '<button class="pill'+(setorSel===s?' active':'')+'" data-setor="'+esc(s)+'">'+esc(curto(s))+'</button>').join('');
+  el.querySelectorAll('[data-setor]').forEach(b => b.onclick = () => { setorSel = b.dataset.setor || null; renderAll(); });
+  document.getElementById('turnoSelect').value = turnoSel || '';
+}
+
+function renderFiltrosAtivos(){
+  const el = document.getElementById('filtrosAtivos'); const c = [];
+  if(setorSel) c.push(['setor','Setor',setorSel]);
+  if(diaSel) c.push(['dia','Dia',ddmm(diaSel)]);
+  if(turnoSel) c.push(['turno','Turno',turnoSel]);
+  if(!c.length){ el.innerHTML=''; return; }
+  el.innerHTML = '<span class="mono" style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.14em;">Filtros ativos</span>' +
+    c.map(([k,l,v]) => '<span class="filter-chip"><span class="k">'+l+'</span>'+esc(v)+'<button data-clear="'+k+'" aria-label="remover filtro">×</button></span>').join('');
+  el.querySelectorAll('[data-clear]').forEach(b => b.onclick = () => {
+    if(b.dataset.clear==='setor') setorSel=null; if(b.dataset.clear==='dia') diaSel=null; if(b.dataset.clear==='turno') turnoSel=null; renderAll();
+  });
+}
+
+function renderKpis(){
+  const rows = filtradas(), rd = rondas(rows);
+  const on = rows.length ? rows.filter(r => r.online===1).length/rows.length : 0;
+  const durMed = rd.length ? rd.reduce((a,b)=>a+b.dur,0)/rd.length : 0;
+  const imgs = TEM_CAMS ? rows.reduce((a,r)=>a+r.cams,0) : 0;
+  // média só faz sentido quando as rondas começam perto do mesmo horário; senão mostra a faixa
+  const iniMed = rd.length ? Math.round(rd.reduce((a,b)=>a+b.ini,0)/rd.length) : 0;
+  const iniMin = rd.length ? Math.min(...rd.map(r=>r.ini)) : 0, iniMax = rd.length ? Math.max(...rd.map(r=>r.ini)) : 0;
+  const nSet = new Set(rows.map(r=>r.setor)).size;
+  const filtrado = setorSel || diaSel || turnoSel;
+  document.getElementById('kpiGrid').innerHTML =
+    kpiCard(ICONS.cal,'Dias com relatório',fmt(rd.length), filtrado ? 'dentro do filtro ativo' : ddmm(DIAS_ALL[0])+' a '+ddmm(DIAS_ALL[DIAS_ALL.length-1]),'var(--brand)') +
+    kpiCard(ICONS.scan,'Verificações',fmt(rows.length),'uma página por setor','var(--blue)') +
+    kpiCard(ICONS.shield,'Disponibilidade',rows.length?pct(on):'—','todas as câmeras online','var(--teal)','var(--teal)') +
+    (TEM_CAMS
+      ? kpiCard(ICONS.cam,'Imagens conferidas',fmt(imgs),'câmeras dos mosaicos','var(--teal)')
+      : kpiCard(ICONS.cam,'Início das rondas',!rd.length?'—':(iniMax-iniMin>60?hhmm(iniMin)+'–'+hhmm(iniMax):hhmm(iniMed)),iniMax-iniMin>60?'primeira captura · do mais cedo ao mais tarde':'horário médio da primeira captura','var(--teal)')) +
+    kpiCard(ICONS.clock,'Duração média',rd.length?durMed.toLocaleString('pt-BR',{maximumFractionDigits:1})+' min':'—','por ronda diária','var(--amber)') +
+    kpiCard(ICONS.pin,'Setores',fmt(nSet),'monitorados no período','var(--crit)');
+}
+
+function renderInsights(){
+  const rd = rondas(VERIF);
+  const porTurno = TURNOS.map(t => ({t, n: rd.filter(r=>r.turno===t).length})).sort((a,b)=>b.n-a.n);
+  const maisLonga = rd.slice().sort((a,b)=>b.dur-a.dur)[0];
+  const maisCedo = rd.slice().sort((a,b)=>a.ini-b.ini)[0];
+  const on = VERIF.filter(r=>r.online===1).length;
+  const falhas = VERIF.filter(r=>r.online!==1);
+  const ins = [
+    falhas.length
+      ? {cor:'var(--crit)', t:fmt(on)+' de '+fmt(VERIF.length)+' verificações registraram todas as câmeras online ('+pct(on/VERIF.length)+'). Houve registro de falha em: '+falhas.map(r=>curto(r.setor)+' ('+ddmm(r.data)+')').join(', ')+'.'}
+      : {cor:'var(--teal)', t:'Todas as '+fmt(VERIF.length)+' verificações registraram as câmeras operacionais e online: nenhuma câmera fora do ar nos relatórios do período ('+pct(on/VERIF.length)+').'},
+    {cor:'var(--brand)', t:(porTurno[0].n === rd.length
+        ? 'Todas as '+rd.length+' rondas aconteceram no turno "'+porTurno[0].t+'".'
+        : porTurno[0].n === porTurno[1].n
+          ? 'As rondas se dividiram entre os turnos '+porTurno.filter(x=>x.n===porTurno[0].n).map(x=>'"'+x.t+'"').join(' e ')+' ('+porTurno[0].n+' dia(s) cada).'
+          : 'A maior parte das rondas aconteceu no turno "'+porTurno[0].t+'" ('+porTurno[0].n+' de '+rd.length+' dias).')+
+      ' A mais cedo começou às '+hhmm(maisCedo.ini)+' em '+ddmm(maisCedo.data)+'.'},
+    {cor:'var(--amber)', t:'Cada ronda cobre os '+SETORES.length+' setores em poucos minutos. A mais longa foi em '+ddmm(maisLonga.data)+': '+maisLonga.dur+' min, das '+hhmm(maisLonga.ini)+' às '+hhmm(maisLonga.fim)+'.'+(NOTA_DIA[maisLonga.data] ? ' '+NOTA_DIA[maisLonga.data] : '')}
+  ].concat((CFG.insights||[]).map(i => ({cor: COR_VAR[i.cor] || 'var(--blue)', t: i.texto})));
+  // renomeações de setor: avisa em quais relatórios o nome antigo ainda aparece
+  Object.entries(CFG.alias||{}).forEach(([antigo, atual]) => {
+    const ds = [...new Set(VERIF.filter(r=>r.nomeRel===antigo).map(r=>ddmm(r.data)))];
+    if(ds.length) ins.push({cor:'var(--blue)', t:'O setor '+antigo+' teve a nomenclatura ajustada para '+atual+'. Nos relatórios de '+ds.join(', ')+' ele ainda aparece com o nome antigo; aqui os registros estão unificados.'});
+  });
+  document.getElementById('insightsGrid').innerHTML = ins.map(i =>
+    '<div class="card insight">'+BR+'<span style="color:'+i.cor+';margin-top:2px;flex-shrink:0;">'+ICONS.alert+'</span><p>'+esc(i.t)+'</p></div>').join('');
+}
+
+function renderDias(){
+  const base = VERIF.filter(r => (!setorSel || r.setor === setorSel) && (!turnoSel || r.turno === turnoSel));
+  const rd = rondas(base);
+  const max = Math.max(1, ...rd.map(r=>r.dur));
+  const el = document.getElementById('diasChart');
+  if(!rd.length){ el.innerHTML = '<div class="footnote">Nenhuma ronda no filtro atual.</div>'; return; }
+  el.innerHTML = '<div class="dias">' + rd.map(r => {
+    const ativo = !diaSel || diaSel === r.data;
+    const h = Math.max(6, (r.dur/max)*150);
+    return '<div class="col" data-dia="'+r.data+'" title="'+ddmm(r.data)+' ('+r.dia+') · início '+hhmm(r.ini)+' · '+r.dur+' min · '+r.setores+' setores" aria-label="Filtrar '+ddmm(r.data)+': ronda de '+r.dur+' minutos">'+
+      '<div class="t">'+hhmm(r.ini)+'</div>'+
+      '<div class="mono" style="font-size:10px;color:var(--text);margin-bottom:3px;">'+r.dur+'′</div>'+
+      '<div class="bar" style="height:'+h+'px;background:'+(ativo?COR_TURNO[r.turno]:'var(--border)')+';"></div>'+
+      '<div class="d">'+r.data.slice(8,10)+'</div></div>';
+  }).join('') + '</div>';
+  el.querySelectorAll('[data-dia]').forEach(c => tornarAtivavel(c, () => { diaSel = diaSel === c.dataset.dia ? null : c.dataset.dia; renderAll(); }, diaSel === c.dataset.dia));
+  document.getElementById('turnoLegend').innerHTML = TURNOS.map(t => '<span><span class="dot" style="background:'+COR_TURNO[t]+'"></span>'+t+'</span>').join('') + '<span>Dias de '+[...new Set(DIAS_ALL.map(d => MESES_NOME[+d.slice(5,7)-1]+'/'+d.slice(0,4)))].join(' e ')+'</span>';
+}
+
+function renderHeatHora(){
+  const rows = filtradas();
+  // faixa de horas: 06h–18h, ampliada se alguma captura cair fora dela
+  const hs = VERIF.map(r => Math.floor(toMin(r.cap)/60));
+  const horas = []; for(let h=Math.min(6,...hs); h<=Math.max(18,...hs); h++) horas.push(h);
+  const dias = [...new Set(rows.map(r=>r.data))].sort();
+  const cols = '48px repeat('+horas.length+', minmax(0,1fr))';
+  let html = '<div class="heat-head" style="grid-template-columns:'+cols+'"><div></div>'+horas.map(h=>'<div>'+String(h).padStart(2,'0')+'h</div>').join('')+'</div>';
+  dias.forEach(d => {
+    const rs = rows.filter(r=>r.data===d);
+    html += '<div class="heat-row" style="grid-template-columns:'+cols+'"><div class="heat-lab">'+ddmm(d)+'</div>' + horas.map(h => {
+      const n = rs.filter(r=>Math.floor(toMin(r.cap)/60)===h).length;
+      if(!n) return '<div class="heat-cell vazio" title="'+ddmm(d)+' · '+String(h).padStart(2,'0')+'h · sem captura"></div>';
+      return '<div class="heat-cell" style="background:color-mix(in srgb, var(--brand) '+(35+n*10)+'%, transparent)" title="'+ddmm(d)+' · '+String(h).padStart(2,'0')+'h · '+n+' setores">'+n+'</div>';
+    }).join('') + '</div>';
+  });
+  document.getElementById('heatHora').innerHTML = dias.length ? html : '<div class="footnote">Nenhuma captura no filtro atual.</div>';
+}
+
+function renderMatriz(){
+  const idx = new Map(VERIF.map(r => [r.data+'|'+r.setor, r]));
+  const cols = '190px repeat('+DIAS_ALL.length+', minmax(0,1fr))';
+  let html = '<div class="heat-head" style="grid-template-columns:'+cols+'"><div></div>'+DIAS_ALL.map(d=>'<div>'+d.slice(8,10)+'</div>').join('')+'</div>';
+  SETORES.forEach(s => {
+    const dim = setorSel && setorSel !== s;
+    html += '<div class="heat-row" style="grid-template-columns:'+cols+';opacity:'+(dim?0.3:1)+'"><div class="heat-lab" title="'+esc(s)+'">'+esc(curto(s))+'</div>' + DIAS_ALL.map(d => {
+      const r = idx.get(d+'|'+s);
+      const fora = (diaSel && diaSel !== d) || (turnoSel && r && r.turno !== turnoSel);
+      if(!r) return '<div class="heat-cell vazio" title="'+ddmm(d)+' · '+esc(s)+' · fora do relatório"></div>';
+      return '<div class="heat-cell" style="background:'+(r.online?'var(--teal)':'var(--crit)')+';opacity:'+(fora?0.25:0.85)+'" title="'+ddmm(d)+' · '+esc(s)+' · '+r.cap+' · '+(r.online?'todas online':'com falha')+'">'+(r.online?'✓':'!')+'</div>';
+    }).join('') + '</div>';
+  });
+  document.getElementById('matriz').innerHTML = html;
+}
+
+function rank(el, data, max, cor, clicavel, sel){
+  el.innerHTML = data.map(d =>
+    '<div class="barrow'+(clicavel?' clickable':'')+'" data-k="'+esc(d.k)+'"><div class="lbl" title="'+esc(d.k)+'" style="color:'+(sel===d.k?'var(--text)':'var(--muted2)')+'">'+esc(d.k)+'</div>'+
+    '<div class="track"><div class="fill" style="width:'+(d.v/max*100)+'%;background:'+(d.c||cor)+';opacity:'+(sel&&sel!==d.k?0.3:1)+'"></div></div><div class="val">'+fmt(d.v)+'</div></div>').join('');
+}
+function renderSetores(){
+  const base = VERIF.filter(r => (!diaSel || r.data === diaSel) && (!turnoSel || r.turno === turnoSel));
+  const data = SETORES.map(s => ({k:s, v: base.filter(r=>r.setor===s).length})).sort((a,b)=>b.v-a.v);
+  const el = document.getElementById('setoresRank');
+  rank(el, data, Math.max(1,...data.map(d=>d.v)), 'var(--teal)', true, setorSel);
+  el.querySelectorAll('[data-k]').forEach(b => tornarAtivavel(b, () => { setorSel = setorSel === b.dataset.k ? null : b.dataset.k; renderAll(); }, setorSel === b.dataset.k));
+  const rd = rondas(VERIF.filter(r => (!setorSel || r.setor === setorSel)));
+  const t = TURNOS.map(x => ({k:x, v: rd.filter(r=>r.turno===x).length, c: COR_TURNO[x]}));
+  const te = document.getElementById('turnosRank');
+  rank(te, t, Math.max(1,...t.map(d=>d.v)), 'var(--blue)', true, turnoSel);
+  te.querySelectorAll('[data-k]').forEach(b => tornarAtivavel(b, () => { turnoSel = turnoSel === b.dataset.k ? null : b.dataset.k; renderAll(); }, turnoSel === b.dataset.k));
+  const sem = SEMANA.map(x => ({k:x.charAt(0).toUpperCase()+x.slice(1), v: rd.filter(r=>r.dia===x).length}));
+  rank(document.getElementById('semanaRank'), sem, Math.max(1,...sem.map(d=>d.v)), 'var(--blue)', false, null);
+}
+
+let ocSel = null;
+function renderOcorr(){
+  if(!OCORR.length){ document.getElementById('ocBloco').hidden = true; return; }
+  const res = document.getElementById('ocResumo');
+  res.innerHTML = '<button class="pill oc-pill'+(!ocSel?' active':'')+'" data-oc="">Todas ('+OCORR.length+')</button>' +
+    OC_CATS.map(c => '<button class="pill oc-pill'+(ocSel===c.k?' active':'')+'" data-oc="'+c.k+'"><span class="dot" style="background:'+c.cor+';margin-right:6px;"></span>'+c.nome+' ('+OCORR.filter(o=>o.cat===c.k).length+')</button>').join('');
+  res.querySelectorAll('[data-oc]').forEach(b => b.onclick = () => { ocSel = b.dataset.oc || null; renderOcorr(); });
+  document.getElementById('ocorr').innerHTML = OC_CATS.filter(c => !ocSel || ocSel === c.k).map(c => {
+    const its = OCORR.filter(o => o.cat === c.k).sort((a,b)=>(a.data+a.hora).localeCompare(b.data+b.hora));
+    return '<div class="oc-cat"><span class="dot" style="background:'+c.cor+';width:10px;height:10px;"></span>'+c.nome+'<span class="n">'+its.length+' registros</span></div>'+
+      '<div class="oc-grid">'+its.map(o =>
+        '<div class="card oc-card">'+BR+
+        '<img src="'+o.img+'" alt="'+esc(o.titulo)+'" loading="lazy">'+
+        '<div class="oc-meta">'+ddmmaa(o.data)+' · '+o.hora+' · '+esc(o.setor)+(o.cam?' · '+esc(o.cam):'')+'</div>'+
+        '<h3>'+esc(o.titulo)+'</h3><p>'+esc(o.obs)+'</p></div>').join('')+'</div>';
+  }).join('');
+}
+
+function renderIA(){
+  if(typeof IA_EV === 'undefined' || !IA_EV.length){ document.getElementById('iaBloco').hidden = true; return; }
+  document.getElementById('iaH2').textContent = 'Detecções de IA nas câmeras do '+CFG.cliente_curto;
+  const epi = IA_EV.filter(e => e[3] === 'epi'), mov = IA_EV.filter(e => e[3] === 'mov');
+  const dias = [...new Set(IA_EV.map(e => e[0].slice(0,10)))].sort();
+  const dmin = IA_EV.map(e=>e[0]).sort()[0], dmax = IA_EV.map(e=>e[0]).sort().slice(-1)[0];
+  document.getElementById('iaSub').textContent = 'eventos exportados do VMS · '+ddmm(dmin)+' '+dmin.slice(11,16)+' a '+ddmm(dmax)+' '+dmax.slice(11,16);
+  const porSetor = {}; epi.forEach(e => porSetor[e[1]] = (porSetor[e[1]]||0)+1);
+  const topSetor = Object.entries(porSetor).sort((a,b)=>b[1]-a[1])[0];
+  const porDia = dias.map(d => ({d, n: epi.filter(e=>e[0].startsWith(d)).length}));
+  const pico = porDia.slice().sort((a,b)=>b.n-a.n)[0];
+  const cams = new Set(IA_EV.map(e => e[1]+'|'+e[2])).size;
+  const movCam = {}; mov.forEach(e => { const k = curto(e[1])+' · '+e[2]; movCam[k] = (movCam[k]||0)+1; });
+  const movTop = Object.entries(movCam).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+  document.getElementById('iaKpis').innerHTML =
+    kpiCard(ICONS.shield,'Alertas de EPI',fmt(epi.length),'pessoa sem capacete ou EPI obrigatório','var(--brand)','var(--brand)') +
+    kpiCard(ICONS.pin,'Setor com mais alertas',topSetor?esc(curto(topSetor[0])):'—',topSetor?fmt(topSetor[1])+' alertas ('+pct(topSetor[1]/epi.length)+')':'sem alertas de EPI','var(--amber)') +
+    kpiCard(ICONS.cal,'Dia de pico',ddmm(pico.d),fmt(pico.n)+' alertas de EPI','var(--blue)') +
+    kpiCard(ICONS.scan,'Detecção de movimento',fmt(mov.length),movTop.length===1?esc(movTop[0]):(movTop.length?movTop.length+' câmeras':'—'),'var(--teal)') +
+    kpiCard(ICONS.cam,'Câmeras com detecção',fmt(cams),'nos setores do '+esc(CFG.cliente_curto),'var(--teal)') +
+    kpiCard(ICONS.clock,'Registro','Automático','cada alerta gera relatório no banco de dados','var(--muted2)');
+  const max = Math.max(1,...porDia.map(x=>x.n));
+  document.getElementById('iaDias').innerHTML = '<div class="dias" style="min-height:170px;">'+porDia.map(x =>
+    '<div class="col" style="height:170px;cursor:default;" title="'+ddmm(x.d)+': '+x.n+' alertas de EPI">'+
+    '<div class="mono" style="font-size:10px;color:var(--text);margin-bottom:3px;">'+x.n+'</div>'+
+    '<div class="bar" style="height:'+Math.max(4,(x.n/max)*130)+'px;background:'+(x.d===pico.d?'var(--brand)':'var(--amber)')+';"></div>'+
+    '<div class="d">'+ddmm(x.d)+'</div></div>').join('')+'</div>';
+  const pc = {}; epi.forEach(e => { const k = curto(e[1])+' · '+e[2]; pc[k]=(pc[k]||0)+1; });
+  const pcd = Object.entries(pc).map(([k,v])=>({k,v})).sort((a,b)=>b.v-a.v);
+  rank(document.getElementById('iaCams'), pcd, Math.max(1,...pcd.map(d=>d.v)), 'var(--brand)', false, null);
+  const horas = []; for(let h=4; h<=19; h++) horas.push(h);
+  const cols = '48px repeat('+horas.length+', minmax(0,1fr))';
+  let html = '<div class="heat-head" style="grid-template-columns:'+cols+'"><div></div>'+horas.map(h=>'<div>'+String(h).padStart(2,'0')+'h</div>').join('')+'</div>';
+  const mx = Math.max(1, ...dias.flatMap(d => horas.map(h => epi.filter(e=>e[0].startsWith(d) && +e[0].slice(11,13)===h).length)));
+  dias.forEach(d => {
+    html += '<div class="heat-row" style="grid-template-columns:'+cols+'"><div class="heat-lab">'+ddmm(d)+'</div>'+horas.map(h => {
+      const n = epi.filter(e=>e[0].startsWith(d) && +e[0].slice(11,13)===h).length;
+      if(!n) return '<div class="heat-cell vazio"></div>';
+      return '<div class="heat-cell" style="background:color-mix(in srgb, var(--brand) '+Math.round(25+65*n/mx)+'%, transparent)" title="'+ddmm(d)+' · '+String(h).padStart(2,'0')+'h · '+n+' alertas">'+n+'</div>';
+    }).join('')+'</div>';
+  });
+  document.getElementById('iaHeat').innerHTML = html;
+  const manha = epi.filter(e => { const h=+e[0].slice(11,13); return h>=6 && h<=8; }).length;
+  document.getElementById('iaNota').textContent =
+    'As horas de 06h a 08h, chegada das equipes, concentram '+pct(manha/epi.length)+' dos alertas de EPI. '+
+    'Fonte: exportação de eventos do servidor de vídeo (VMS), filtrada só para as câmeras do '+CFG.cliente_curto+' ('+[...new Set(IA_EV.map(e=>e[1]))].join(', ')+'). '+
+    'Alarmes genéricos de intrusão foram desconsiderados. Os dados vêm das exportações de eventos do servidor, unidas sem repetição, e cobrem de '+ddmm(dmin)+' '+dmin.slice(11,16)+' a '+ddmm(dmax)+' '+dmax.slice(11,16)+'.';
+}
+
+// DESTAQUES: cartões fotográficos avulsos (ex.: manutenção), definidos nos extras do período
+function renderFotos(){
+  const setores = SETORES.filter(s => FOTOS.some(f => f.setor === s));
+  const destaques = DESTAQUES.map(d => '<div class="card" style="border-color:var(--brand-line);">'+BR+
+    '<div class="par-head"><h3>'+esc(d.titulo)+'</h3>'+(d.badge?'<span class="badge" style="border-color:var(--brand-line);color:var(--brand);background:var(--brand-soft);">'+esc(d.badge)+'</span>':'')+'</div>'+
+    (d.texto?'<p class="par-nota">'+esc(d.texto)+'</p>':'')+
+    '<div class="par">'+d.itens.map(m => '<figure><img src="'+m.img+'" alt="'+esc(m.legenda)+'" loading="lazy"><figcaption>'+esc(m.legenda)+'</figcaption></figure>').join('')+'</div></div>').join('');
+  document.getElementById('fotos').innerHTML = destaques + setores.map(s => {
+    const par = FOTOS.filter(f=>f.setor===s).sort((a,b)=>a.data.localeCompare(b.data));
+    const nota = par.map(f => f.nota).find(Boolean);
+    return '<div class="card">'+BR+'<div class="par-head"><h3>'+esc(s)+'</h3><span class="badge">'+ddmm(par[0].data)+(par.length>1?' → '+ddmm(par[par.length-1].data):'')+'</span></div>'+
+      (nota?'<p class="par-nota">'+esc(nota)+'</p>':'')+'<div class="par'+(par.length===1?' unica':'')+'">'+
+      par.map(f => '<figure><img src="'+f.img+'"'+(f.recorte?'':' class="mosaico"')+' alt="'+esc(s)+' em '+ddmm(f.data)+'" loading="lazy"><figcaption>'+ddmmaa(f.data)+' · '+esc(f.camera)+'</figcaption></figure>').join('')+
+      '</div></div>';
+  }).join('');
+}
+
+function renderTabela(){
+  const q = (document.getElementById('busca').value||'').toLowerCase().trim();
+  const rows = filtradas().slice().sort((a,b)=>(a.data+a.cap+a.setor).localeCompare(b.data+b.cap+b.setor))
+    .filter(r => !q || [r.nomeRel, r.data, ddmm(r.data), r.dia, r.setor, r.turno, r.cap].join(' ').toLowerCase().includes(q));
+  document.getElementById('tbody').innerHTML = rows.map(r =>
+    '<tr><td>'+ddmmaa(r.data)+'</td><td class="esconde-sm">'+r.dia+'</td><td>'+esc(r.setor)+(r.nomeRel!==r.setor?' <span class="badge">registrado como '+esc(r.nomeRel)+'</span>':'')+'</td><td>'+r.cap+'</td><td class="esconde-sm">'+r.imp+'</td><td class="esconde-sm">'+r.turno+'</td>'+(TEM_CAMS?'<td class="esconde-sm">'+r.cams+'</td>':'')+'<td>'+(r.online?'<span class="ok">Online</span>':'<span style="color:var(--crit)">Falha</span>')+'</td></tr>').join('');
+  document.getElementById('regSub').textContent = fmt(rows.length)+' de '+fmt(VERIF.length)+' verificações';
+}
+document.getElementById('busca').addEventListener('input', renderTabela);
+document.getElementById('turnoSelect').onchange = e => { turnoSel = e.target.value || null; renderAll(); };
+
+function renderAll(){
+  renderHeader(); renderFiltrosAtivos(); renderKpis(); renderDias(); renderHeatHora(); renderMatriz(); renderSetores(); renderTabela();
+}
+
+document.querySelectorAll('.nav-item').forEach(item => item.addEventListener('click', () => {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n === item));
+  const s = document.querySelector(item.dataset.target); if(s) s.scrollIntoView({behavior:'smooth', block:'start'});
+}));
+(function(){
+  const navs = [...document.querySelectorAll('.nav-item[data-target]')];
+  const secs = navs.map(n => document.querySelector(n.dataset.target)).filter(Boolean);
+  if(!('IntersectionObserver' in window)) return;
+  const ob = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){ const i = secs.indexOf(e.target); navs.forEach((n,j)=>n.classList.toggle('active', i===j)); } }), {root:document, rootMargin:'-15% 0px -70% 0px'});
+  secs.forEach(s => ob.observe(s));
+})();
+
+document.querySelectorAll('.col-cams').forEach(th => th.hidden = !TEM_CAMS);
+renderTextos();
+renderInsights();
+renderFotos();
+renderOcorr();
+renderIA();
+renderAll();
+</script>
+
+</body>
+</html>

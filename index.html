@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dashboard de Eventos — Central de Monitoramento (demonstração)</title>
+<meta name="description" content="Versão de portfólio (dados fictícios) de um painel interativo de eventos de monitoramento CFTV/IA: mapa operacional, ordens de serviço, conformidade de EPI e reconhecimento de pessoas e veículos.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0F1722">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-base:#0F1722; --bg-surface:#151E2B; --bg-elevated:#1B2635;
+    --border:#2A3645; --text:#F3F6FB; --muted:#8E9DB4; --muted2:#D9DFEC;
+    --brand:#7C6CF0; --amber:#F2A93B; --teal:#43C9B0; --blue:#5B8DEF; --crit:#D94B42;
+    --shadow:0 10px 24px rgba(10, 15, 23, 0.35);
+    --grad-sidebar-1:#121a24; --grad-sidebar-2:#0f1720;
+    --grad-header-1:#121C2A; --grad-header-2:#101820;
+    --grad-card-1:#171F2A; --grad-card-2:#141C26;
+    --grad-mini-1:#171f2a; --grad-mini-2:#121b27;
+    --grad-stagebox-1:#171E2A; --grad-stagebox-2:#121A22;
+    --overlay-1:rgba(255,255,255,.02); --overlay-2:rgba(255,255,255,.05);
+    --hover-border:#3d4b5f; --card-hover-shadow:rgba(7,11,17,.38);
+  }
+  :root[data-theme="light"]{
+    --bg-base:#F4F6F9; --bg-surface:#FFFFFF; --bg-elevated:#FFFFFF;
+    --border:#DCE2EA; --text:#1B2430; --muted:#6B7686; --muted2:#3B4556;
+    --brand:#7C6CF0; --amber:#B8790A; --teal:#0E9C86; --blue:#3D66C9; --crit:#C23B32;
+    --shadow:0 10px 24px rgba(20,30,45,.08);
+    --grad-sidebar-1:#FFFFFF; --grad-sidebar-2:#EEF1F5;
+    --grad-header-1:#FFFFFF; --grad-header-2:#F2F4F7;
+    --grad-card-1:#FFFFFF; --grad-card-2:#F7F9FB;
+    --grad-mini-1:#FFFFFF; --grad-mini-2:#F0F3F6;
+    --grad-stagebox-1:#FFFFFF; --grad-stagebox-2:#F1F4F7;
+    --overlay-1:rgba(15,25,40,.035); --overlay-2:rgba(15,25,40,.07);
+    --hover-border:#C4CDD9; --card-hover-shadow:rgba(30,40,60,.14);
+  }
+  html{transition:background .2s ease;}
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;}
+  }
+  :focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:4px;}
+  .barrow.clickable:focus-visible, [data-mes]:focus-visible{outline-offset:0;}
+  body{margin:0;background:var(--bg-base);color:var(--text);font-family:'Inter',sans-serif;}
+  .disp{font-family:'Oswald',sans-serif;letter-spacing:.01em;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  ::selection{background:var(--brand);color:#fff;}
+  .wrap{max-width:1280px;margin:0 auto;padding:0 24px;}
+  @media (min-width:1800px){ .wrap{max-width:1680px;} } /* TV: usa mais da largura da tela */
+  a{color:inherit;}
+  .app-shell{display:flex;min-height:100vh;background:var(--bg-base);}
+  .sidebar{width:230px;flex-shrink:0;background:linear-gradient(180deg,var(--grad-sidebar-1) 0%,var(--grad-sidebar-2) 100%);border-right:1px solid var(--border);padding:24px 18px;position:relative;transition:background .2s ease;}
+  .sidebar::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at top left, rgba(124,108,240,.12), transparent 32%);pointer-events:none;}
+  .sidebar-inner{position:relative;z-index:1;display:flex;flex-direction:column;height:100%;}
+  .nav-title{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:20px;padding-left:8px;}
+  .nav-group{display:flex;flex-direction:column;gap:8px;}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid transparent;border-radius:8px;color:var(--muted2);background:transparent;transition:all .2s ease;cursor:pointer;}
+  .nav-item.active{background:rgba(124,108,240,.08);border-color:rgba(124,108,240,.2);color:var(--text);}
+  .nav-item:hover{background:var(--overlay-1);border-color:var(--border);}
+  .nav-dot{width:8px;height:8px;border-radius:50%;background:var(--brand);box-shadow:0 0 12px rgba(124,108,240,.8);} 
+  .nav-item:nth-child(2) .nav-dot{background:var(--teal);box-shadow:0 0 12px rgba(67,201,176,.8);} 
+  .nav-item:nth-child(3) .nav-dot{background:var(--blue);box-shadow:0 0 12px rgba(91,141,239,.8);} 
+  .nav-item:nth-child(4) .nav-dot{background:var(--amber);box-shadow:0 0 12px rgba(242,169,59,.8);}
+  .nav-item:nth-child(5) .nav-dot{background:var(--crit);box-shadow:0 0 12px rgba(217,75,66,.8);}
+  .nav-item:nth-child(7) .nav-dot{background:var(--amber);box-shadow:0 0 12px rgba(242,169,59,.8);}
+  .nav-item:nth-child(6) .nav-dot{background:var(--muted2);box-shadow:0 0 12px rgba(217,223,236,.5);}
+  .mini-card{margin-top:auto;border:1px solid var(--border);border-radius:10px;padding:12px;background:linear-gradient(180deg,var(--grad-mini-1),var(--grad-mini-2));box-shadow:var(--shadow);}
+  .mini-card .small{font-size:10px;color:var(--muted);font-family:'IBM Plex Mono',monospace;letter-spacing:.16em;text-transform:uppercase;}
+  .mini-card .big{font-size:22px;font-family:'Oswald',sans-serif;margin-top:8px;color:var(--text);}
+  .main-panel{flex:1;min-width:0;background:var(--bg-base);}
+  /* recolher a barra lateral: o painel ocupa a largura toda (preferência guardada no navegador) */
+  .menu-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--border);border-radius:8px;background:var(--overlay-1);color:var(--muted2);font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.06em;cursor:pointer;transition:all .15s ease;}
+  .menu-btn:hover{border-color:var(--hover-border);background:var(--overlay-2);color:var(--text);}
+  .menu-recolher{position:absolute;top:-16px;right:-10px;width:28px;height:28px;font-size:14px;}
+  .menu-abrir{display:none;position:fixed;top:12px;left:8px;z-index:1100;width:32px;height:32px;font-size:16px;background:var(--bg-base);box-shadow:0 2px 10px rgba(0,0,0,.35);}
+  @media (min-width:921px){
+    .menu-oculto .sidebar{display:none;}
+    .menu-oculto .menu-abrir{display:inline-flex;}
+    .menu-oculto .main-panel{padding-left:44px;}
+    .menu-oculto .wrap{max-width:none;}
+  }
+  @media (max-width:920px){ .menu-recolher{display:none;} }
+  /* header */
+  .header{position:relative;overflow:hidden;border-bottom:1px solid var(--border);background:linear-gradient(180deg,var(--grad-header-1) 0%,var(--grad-header-2) 100%);box-shadow:inset 0 -1px 0 var(--overlay-1);transition:background .2s ease;}
+  .header .wrap{padding-top:26px;padding-bottom:20px;}
+  .lockpattern{position:absolute;inset:0;display:flex;flex-wrap:wrap;gap:40px;padding:24px;opacity:.035;pointer-events:none;}
+  .radialdeco{position:absolute;inset:0;pointer-events:none;opacity:.08;
+    background:
+      radial-gradient(circle at 15% 30%, var(--brand) 0, transparent 38%),
+      radial-gradient(circle at 85% 70%, var(--teal) 0, transparent 34%);}
+  @keyframes scan{0%{transform:translateY(-100%);opacity:0;}15%{opacity:1;}100%{transform:translateY(2200%);opacity:0;}}
+  .scanline{position:absolute;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--brand),transparent);animation:scan 2.4s ease-out 1;}
+  .brandmark{display:flex;align-items:baseline;font-family:'Oswald',sans-serif;font-size:18px;line-height:1;}
+  .brandmark b{color:var(--brand);font-weight:600;}
+  .pill{font-family:'IBM Plex Mono',monospace;font-size:11px;padding:8px 14px;border-radius:8px;border:1px solid var(--border);color:var(--muted);background:var(--overlay-1);cursor:pointer;transition:all .2s cubic-bezier(0.4, 0, 0.2, 1);position:relative;overflow:hidden;}
+  .pill::before{content:'';position:absolute;top:50%;left:50%;width:0;height:0;border-radius:50%;background:rgba(124,108,240,.2);transform:translate(-50%,-50%);transition:width .4s ease,height .4s ease;}
+  .pill:hover::before{width:120%;height:120%;}
+  .pill.active{border-color:rgba(124,108,240,.85);color:var(--brand);background:rgba(124,108,240,.12);box-shadow:0 0 0 3px rgba(124,108,240,.1),inset 0 1px 0 rgba(255,255,255,.08);}
+  .pill:hover:not(.active){border-color:var(--hover-border);transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.15);}
+  .pill:active{transform:translateY(0);transition:all .1s ease;}
+  .toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:18px;}
+  .toolbar-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .status-chip{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid rgba(67,201,176,.3);background:linear-gradient(135deg,rgba(67,201,176,.08),rgba(67,201,176,.12));border-radius:999px;color:var(--teal);font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;box-shadow:0 2px 8px rgba(67,201,176,.15),inset 0 1px 0 rgba(255,255,255,.08);position:relative;overflow:hidden;}
+  .status-chip::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(67,201,176,.2),transparent);transform:translateX(-100%);animation:shimmer 3s infinite;}
+  @keyframes shimmer{0%,100%{transform:translateX(-100%);}50%{transform:translateX(100%);}}
+  .action-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 16px;border:1px solid var(--border);border-radius:8px;background:linear-gradient(135deg,var(--overlay-1),var(--overlay-2));color:var(--muted2);font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;transition:all .2s cubic-bezier(0.4, 0, 0.2, 1);cursor:pointer;position:relative;box-shadow:0 2px 4px rgba(0,0,0,.08);}
+  .action-btn::after{content:'';position:absolute;inset:0;border-radius:8px;background:linear-gradient(135deg,rgba(255,255,255,.08),transparent);opacity:0;transition:opacity .2s ease;}
+  .action-btn:hover{border-color:var(--hover-border);background:linear-gradient(135deg,var(--overlay-2),var(--bg-elevated));color:var(--text);transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.15);}
+  .action-btn:hover::after{opacity:1;}
+  .action-btn:active{transform:translateY(0);box-shadow:0 2px 4px rgba(0,0,0,.08);transition:all .1s ease;}
+  .action-btn.active{border-color:rgba(124,108,240,.85);color:var(--brand);background:linear-gradient(135deg,rgba(124,108,240,.08),rgba(124,108,240,.12));box-shadow:0 0 0 3px rgba(124,108,240,.1),inset 0 1px 0 rgba(255,255,255,.05);}
+  /* cards */
+  .card{position:relative;border:1px solid var(--border);border-radius:8px;background:linear-gradient(180deg,var(--grad-card-1) 0%,var(--grad-card-2) 100%);padding:16px;box-shadow:var(--shadow);transition:transform .2s ease, border-color .2s ease, box-shadow .2s ease, background .2s ease;min-height:120px;}
+  .card:hover{transform:translateY(-1px);border-color:var(--hover-border);box-shadow:0 16px 30px var(--card-hover-shadow);}
+  .card .br{position:absolute;width:12px;height:12px;border-color:var(--brand);opacity:0;transition:opacity .2s ease;pointer-events:none;}
+  .card:hover .br{opacity:1;}
+  .br.tl{top:-1px;left:-1px;border-top:1px solid;border-left:1px solid;}
+  .br.tr{top:-1px;right:-1px;border-top:1px solid;border-right:1px solid;}
+  .br.bl{bottom:-1px;left:-1px;border-bottom:1px solid;border-left:1px solid;}
+  .br.br2{bottom:-1px;right:-1px;border-bottom:1px solid;border-right:1px solid;}
+  .eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.2em;color:var(--brand);}
+  .sectitle{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px;}
+  .kpigrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+  @media(min-width:768px){.kpigrid{grid-template-columns:repeat(3,minmax(0,1fr));}}
+  @media(min-width:1024px){.kpigrid{grid-template-columns:repeat(6,minmax(0,1fr));}}
+  .grid2{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;}
+  @media(min-width:768px){.grid2{grid-template-columns:repeat(2,minmax(0,1fr));}}
+  .grid3{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;}
+  @media(min-width:768px){.grid3{grid-template-columns:repeat(3,minmax(0,1fr));}}
+  .kpigrid>*,.grid2>*,.grid3>*{min-width:0;overflow-wrap:anywhere;}
+  #baseSelect{max-width:100%;}
+  .kval{font-family:'Oswald',sans-serif;font-size:28px;line-height:1.1;letter-spacing:.02em;}
+  .badge{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--border);border-radius:999px;padding:2px 8px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);background:var(--overlay-1);}
+  .eyebrow, .mono { letter-spacing: .12em; }
+  .barrow{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+  .barrow .lbl{width:150px;flex-shrink:0;font-size:12px;color:var(--muted2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .barrow .track{flex:1;height:9px;border-radius:99px;background:linear-gradient(90deg, var(--overlay-1), var(--overlay-2));overflow:hidden;border:1px solid var(--overlay-1);}
+  .barrow .fill{height:100%;border-radius:99px;transition:width .3s ease, filter .2s ease;}
+  .barrow .val{width:48px;flex-shrink:0;text-align:right;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted);}
+  .barrow.clickable{cursor:pointer;}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:16px;}
+  .legend span{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);}
+  .dot{width:8px;height:8px;border-radius:99px;display:inline-block;}
+  .insight{display:flex;gap:12px;align-items:flex-start;}
+  .insight p{font-size:14px;color:var(--muted2);margin:0;}
+  .footnote{font-size:11px;color:var(--muted);margin-top:8px;}
+  .stagebox{flex:1;border:1px solid var(--border);border-radius:8px;padding:12px;text-align:center;background:linear-gradient(180deg,var(--grad-stagebox-1),var(--grad-stagebox-2));box-shadow:inset 0 1px 0 var(--overlay-1);min-height:92px;}
+  .stagebox .n{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);}
+  .stagebox .v{font-family:'Oswald',sans-serif;font-size:22px;margin-top:4px;}
+  .arrow{align-self:center;font-size:18px;color:var(--muted);}
+  .heat-hourlabels{display:flex;gap:3px;margin-left:44px;}
+  .heat-hourlabels div{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);width:calc((100% - 0px)/6);}
+  .heat-row{display:flex;align-items:center;gap:3px;margin-top:3px;}
+  .heat-daylabel{width:32px;flex-shrink:0;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);}
+  .heat-cells{display:flex;gap:3px;flex:1;}
+  .heat-cell{flex:1;aspect-ratio:1/1;border-radius:2px;}
+  .heat-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  .heat-scroll-hint{display:none;font-size:11px;color:var(--muted);margin-top:8px;}
+  @media (max-width:640px){
+    .heat-inner{min-width:560px;}
+    .heat-scroll-hint{display:block;}
+  }
+  .footer-brand{display:flex;align-items:center;gap:8px;margin-bottom:16px;}
+  .btn-clear{background:none;border:none;color:var(--brand);font-size:11px;cursor:pointer;padding:4px 10px;}
+  .filter-chip{display:inline-flex;align-items:center;gap:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.04em;padding:5px 6px 5px 10px;border-radius:999px;border:1px solid rgba(124,108,240,.35);background:rgba(124,108,240,.1);color:var(--text);}
+  .filter-chip .k{color:var(--muted);text-transform:uppercase;font-size:11px;letter-spacing:.12em;}
+  .filter-chip button{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;border:none;background:rgba(255,255,255,.06);color:var(--muted2);cursor:pointer;font-size:11px;line-height:1;}
+  .filter-chip button:hover{background:var(--brand);color:#fff;}
+  .filter-clearall{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);background:none;border:1px dashed var(--border);border-radius:999px;padding:5px 10px;cursor:pointer;}
+  .filter-clearall:hover{color:var(--text);border-color:#435369;}
+  .logo-box{width:100%;height:48px;display:flex;align-items:center;justify-content:flex-start;}
+  .logo-box img{max-width:100%;max-height:100%;object-fit:contain;object-position:left center;}
+  .theme-toggle{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--border);border-radius:999px;padding:5px 10px;background:var(--overlay-1);color:var(--muted2);font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.06em;cursor:pointer;transition:all .15s ease;}
+  .theme-toggle:hover{border-color:var(--hover-border);background:var(--overlay-2);color:var(--text);}
+  .theme-toggle-dot{width:7px;height:7px;border-radius:50%;background:var(--amber);box-shadow:0 0 8px rgba(242,169,59,.6);flex-shrink:0;transition:background .15s ease,box-shadow .15s ease;}
+  #baseSelect{background-color:var(--overlay-1);color:var(--muted2);}
+  #baseSelect option,#obraPeriodo option{background-color:var(--bg-elevated);color:var(--text);}
+  /* títulos dos grupos do menu (Bases / Obras): mesmo fundo do menu, texto em destaque */
+  #baseSelect optgroup{background-color:var(--bg-elevated);color:var(--brand);font-style:normal;font-weight:600;}
+  :root[data-theme="light"] .theme-toggle-dot{background:var(--blue);box-shadow:0 0 8px rgba(61,102,201,.5);}
+  section{margin-bottom:40px;}
+  h1.title{font-family:'Oswald',sans-serif;font-size:32px;margin:0;color:var(--text);line-height:1.05;}
+  @media(min-width:768px){h1.title{font-size:36px;}}
+  .brandmark, .title, .disp { letter-spacing: .02em; }
+
+  .nav-toggle{display:none;}
+  @media (max-width: 920px) {
+    .app-shell{flex-direction:column;}
+    .sidebar{width:100%;border-right:none;border-bottom:1px solid var(--border);padding:8px 14px;z-index:1003;}
+    .sidebar-inner{flex-direction:row;align-items:center;gap:12px;}
+    .sidebar .footer-brand{margin-bottom:0 !important;flex-direction:row !important;align-items:center !important;}
+    .logo-box{width:130px;height:34px;}
+    .nav-title{display:none;}
+    .nav-toggle{display:inline-flex;margin-left:auto;height:34px;padding:0 12px;font-size:12px;}
+    .nav-group{display:none;position:absolute;top:calc(100% + 9px);right:0;left:0;flex-direction:column;gap:4px;padding:8px;border:1px solid var(--border);border-radius:10px;background:var(--bg-elevated);box-shadow:var(--shadow);max-height:70vh;overflow:auto;}
+    .nav-aberto .nav-group{display:flex;}
+    .nav-item{padding:10px 12px;font-size:13px;}
+    .main-panel .header .wrap{padding-top:18px;padding-bottom:18px;}
+    .wrap{padding:0 16px;}
+  }
+
+  .relatorio-print{display:none;}
+  @media print{
+    html, body{background:#fff !important;}
+    .app-shell{display:none !important;}
+    .relatorio-print{display:block;background:#fff;color:#1a1a1a;font-family:'Inter',sans-serif;padding:0;margin:0;}
+    .relatorio-cabecalho-img{width:100%;height:auto;display:block;margin-bottom:20px;}
+    .relatorio-rodape-img{width:100%;height:auto;display:block;margin-top:18px;}
+    .relatorio-print h1{font-family:'Oswald',sans-serif;font-size:22px;margin:0 0 4px;}
+    .relatorio-print h2{font-family:'Oswald',sans-serif;font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:#7C6CF0;margin:22px 0 8px;}
+    .relatorio-meta{font-size:12px;color:#4a4f58;margin-bottom:4px;}
+    .relatorio-tabela{width:100%;border-collapse:collapse;font-size:12px;}
+    .relatorio-tabela th,.relatorio-tabela td{border:1px solid #d7dbe1;padding:5px 8px;text-align:left;}
+    .relatorio-tabela th{background:#f2f4f7;font-weight:600;}
+    .relatorio-rodape{margin-top:26px;font-size:10px;color:#6a6f78;line-height:1.5;border-top:1px solid #d7dbe1;padding-top:10px;}
+    @page{margin:16mm;}
+  }
+
+  @media (max-width: 640px) {
+    .barrow .lbl{white-space:normal;line-height:1.25;overflow:visible;text-overflow:clip;}
+    .header .wrap{padding-top:16px;padding-bottom:16px;}
+    .brandmark{font-size:16px;}
+    .title{font-size:26px;}
+    .kpigrid{grid-template-columns:repeat(2,minmax(0,1fr));}
+    .grid2,.grid3{grid-template-columns:minmax(0,1fr);}
+    .barrow .lbl{width:110px;}
+    .footer-brand{flex-wrap:wrap;}
+  }
+  /* Animação leve de entrada: a seção surge ao rolar, barras crescem e mapa de calor acende (só na 1ª vez).
+     A classe .reveal só é aplicada via JS quando o usuário não pediu movimento reduzido. */
+  .reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease;}
+  .reveal.visivel{opacity:1;transform:none;}
+  .reveal .barrow .fill{transform:scaleX(0);transform-origin:left center;}
+  .reveal.visivel .barrow .fill{transform:scaleX(1);transition:transform .9s cubic-bezier(.2,.7,.2,1) .15s,width .3s ease,filter .2s ease;}
+  .mbar{transition:background .2s;}
+  .reveal .mbar{transform:scaleY(0);transform-origin:bottom center;}
+  .reveal.visivel .mbar{transform:scaleY(1);transition:transform .8s cubic-bezier(.2,.7,.2,1) calc(var(--i,0) * 45ms + .1s),background .2s;}
+  .reveal #heatmap .heat-cell{opacity:0;}
+  .reveal.visivel #heatmap .heat-cell{opacity:1;transition:opacity .7s ease .2s;}
+  /* ---- frescor dos dados (A5) ---- */
+  .frescor{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.04em;color:var(--muted2);background:var(--overlay-1);}
+  .frescor-dot{width:8px;height:8px;border-radius:50%;background:var(--teal);flex-shrink:0;}
+  .frescor.velho{border-color:color-mix(in srgb,var(--amber) 55%,transparent);color:var(--amber);}
+  .frescor.velho .frescor-dot{background:var(--amber);}
+  .frescor.vencido{border-color:color-mix(in srgb,var(--crit) 60%,transparent);color:var(--crit);}
+  .frescor.vencido .frescor-dot{background:var(--crit);}
+  /* ---- barra única de filtros, fixa ao rolar (B8) ---- */
+  .filterbar{position:sticky;top:0;z-index:1001;background:color-mix(in srgb,var(--bg-base) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--border);}
+  .filterbar .wrap{padding-top:10px;padding-bottom:10px;}
+  .fb-corpo{display:flex;flex-direction:column;gap:8px;}
+  .fb-linha{display:flex;align-items:center;gap:10px;min-width:0;}
+  .fb-lbl{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);flex-shrink:0;}
+  .fb-meses{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;min-width:0;flex:1;padding:2px;scrollbar-width:thin;}
+  .fb-meses::-webkit-scrollbar{height:4px;}
+  .fb-meses::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px;}
+  .fb-meses::-webkit-scrollbar-button{display:none;}
+  .fb-meses .pill{padding:6px 10px;flex-shrink:0;}
+  .fb-meses .pill:hover:not(.active){transform:none;}
+  .fb-meses .btn-clear{flex-shrink:0;}
+  .fb-acoes{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+  .fb-acoes .action-btn{padding:8px 12px;}
+  .fb-acoes #baseSelect{width:210px;text-overflow:ellipsis;}
+  @media (max-width:920px){ .fb-acoes #baseSelect{width:auto;} }
+  .fb-toggle{display:none;}
+  .fb-conta{margin-left:6px;color:var(--brand);}
+  section[id]{scroll-margin-top:76px;}
+  @media (max-width:1180px){
+    .fb-linha{flex-wrap:wrap;}
+    .fb-meses{flex-basis:calc(100% - 80px);}
+  }
+  @media (max-width:920px){
+    .fb-toggle{display:inline-flex;}
+    .fb-corpo{display:none;margin-top:10px;}
+    .filterbar.aberta .fb-corpo{display:flex;}
+    .fb-linha{flex-direction:column;align-items:stretch;}
+    .fb-meses{flex-basis:auto;}
+    .fb-acoes{flex-wrap:wrap;}
+    .fb-acoes select{flex:1 1 100%;}
+    section[id]{scroll-margin-top:64px;}
+  }
+  /* ---- eventos por mês (A1, A4): sem rolagem da página no celular ---- */
+  .mchart{display:flex;align-items:flex-end;gap:4px;}
+  .mcol{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:180px;cursor:pointer;}
+  .mval,.mlbl{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);white-space:nowrap;}
+  .mval{margin-bottom:4px;}
+  .mlbl{margin-top:6px;text-align:center;line-height:1.15;}
+  .mcol.dest .mval,.mcol.dest .mlbl{color:var(--text);}
+  .mlbl .ano{display:inline;}
+  @media (max-width:640px){
+    .mcol{height:160px;}
+    .mval{visibility:hidden;}
+    .mcol.dest .mval{visibility:visible;}
+    .mlbl .ano{display:block;opacity:.75;}
+  }
+  /* ---- concentração por horário (A3): escala do menor ao maior, paleta neutra ---- */
+  .heat-legenda{display:flex;align-items:center;gap:8px;margin-top:12px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);flex-wrap:wrap;}
+  .heat-legenda .grad{width:160px;height:10px;border-radius:3px;border:1px solid var(--border);}
+  .heat-leitura{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted2);min-height:18px;margin-top:8px;}
+  .heat-cell:hover{outline:2px solid var(--text);outline-offset:-1px;}
+  /* ---- cards de insight (A6) e KPIs (B10) ---- */
+  #insightsGrid{align-items:start;}
+  .card.insight{min-height:0;}
+  .kpi-lbl{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+  .kval{font-variant-numeric:tabular-nums;}
+  /* elementos com display inline (filtros, botões) precisam sumir quando recebem o atributo hidden */
+  [hidden]{display:none !important;}
+  .sessao-acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;}
+  .sessao-acoes .menu-btn{padding:7px 10px;text-decoration:none;}
+  .sessao-acoes form{margin:0;}
+</style>
+<link rel="stylesheet" href="ordens-servico.css">
+<link rel="stylesheet" href="mapa-operacional.css">
+<link rel="stylesheet" href="assets/demo.css">
+</head>
+<body>
+<div class="demo-badge" role="note" title="Projeto de portfólio: nenhum dado real de clientes é exibido">DEMONSTRAÇÃO — dados fictícios</div>
+<div class="app-shell">
+  <button class="menu-btn menu-abrir" id="menuAbrir" type="button" title="Mostrar o menu lateral" aria-label="Mostrar o menu lateral">☰</button>
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+      <button class="menu-btn menu-recolher" id="menuRecolher" type="button" title="Ocultar o menu e ampliar a tela" aria-label="Ocultar o menu lateral">«</button>
+      <div class="footer-brand" style="margin-bottom:28px;flex-direction:column;align-items:flex-start;gap:10px;">
+        <div class="logo-box">
+          <img id="logoImg" src="assets/logo-branco.svg" alt="Central de Monitoramento">
+        </div>
+        <button class="theme-toggle" id="themeToggle" type="button">
+          <span class="theme-toggle-dot"></span><span id="themeToggleLabel">ver modo claro</span>
+        </button>
+      </div>
+      <button class="menu-btn nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="navGrupo" aria-label="Abrir o menu de seções">☰ <span>Seções</span></button>
+
+      <div class="nav-title">Navegação</div>
+      <div class="nav-group" id="navGrupo">
+        <button class="nav-item active" type="button" data-target="#mapa-operacional"><span class="nav-dot"></span><span>Mapa operacional</span></button>
+        <button class="nav-item" type="button" data-target="#overview"><span class="nav-dot"></span><span>Visão geral</span></button>
+        <button class="nav-item" type="button" data-target="#eventos"><span class="nav-dot"></span><span>Eventos</span></button>
+        <button class="nav-item" type="button" data-target="#tendencias"><span class="nav-dot"></span><span>Tendências</span></button>
+        <button class="nav-item" type="button" data-target="#seguranca"><span class="nav-dot"></span><span>Segurança</span></button>
+        <button class="nav-item" type="button" data-target="#ia"><span class="nav-dot"></span><span>IA / Reconhecimento</span></button>
+        <button class="nav-item" type="button" data-target="#status-evento"><span class="nav-dot"></span><span>Status</span></button>
+        <button class="nav-item" type="button" data-target="#ordens-servico"><span class="nav-dot"></span><span>Ordens de Serviço</span></button>
+      </div>
+      <div class="sessao-acoes">
+        <a class="menu-btn" href="cliente.html" title="Na versão original o acesso é por login; aqui a entrada é livre (demonstração)">Portal do cliente (demo)</a>
+      </div>
+
+    </div>
+  </aside>
+
+  <div class="main-panel">
+    <div class="header">
+      <div class="radialdeco"></div>
+      <div class="lockpattern" id="lockpattern"></div>
+      <div class="scanline"></div>
+      <div class="wrap" style="position:relative;">
+        <h1 class="title">Dashboard de Eventos — Central de Monitoramento</h1>
+        <p id="subtituloEventos" style="font-size:14px;margin-top:4px;max-width:640px;color:var(--muted);">
+          Visão consolidada dos eventos de monitoramento registrados entre <span id="periodoAtual">01/12/2025 – 30/11/2026</span>. Base de <span id="totalEventos">13.240</span> eventos registrados pela plataforma de monitoramento (dados fictícios).
+        </p>
+        <!-- frescor dos dados: calculado de DATA_ATUALIZACAO (âmbar após 7 dias, vermelho após 30) — não é tempo real -->
+        <div class="frescor" id="frescor" title="Data da última carga dos dados de eventos"><span class="frescor-dot"></span><span id="dataAtualizacao">Dados de 10/12/2026</span></div>
+      </div>
+    </div>
+
+    <!-- barra única de filtros, fixa no topo do conteúdo ao rolar; no celular recolhe no botão "Filtros" -->
+    <div class="filterbar" id="filterbar">
+      <div class="wrap">
+        <button class="action-btn fb-toggle" id="fbToggle" type="button" aria-expanded="false" aria-controls="fbCorpo">Filtros<span class="fb-conta" id="fbConta"></span></button>
+        <div class="fb-corpo" id="fbCorpo">
+          <div class="fb-linha">
+            <span class="fb-lbl" id="fbPeriodoLbl">Período</span>
+            <div id="mesFiltros" class="fb-meses" role="group" aria-label="Filtrar por mês"></div>
+            <div class="fb-acoes">
+              <select id="baseSelect" class="action-btn" aria-label="Selecionar base ou empresa para exportar relatório" style="cursor:pointer;padding-right:6px;">
+                <option value="">Todas as bases</option>
+              </select>
+              <button class="action-btn" id="btnFiltrar" type="button" aria-controls="painelFiltrarTipo">Tipo de evento</button>
+              <button class="action-btn" id="btnExportar" type="button">Exportar</button>
+              <button class="filter-clearall" id="btnLimpar" type="button" hidden>limpar filtros</button>
+            </div>
+          </div>
+          <div id="filtrosAtivos" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"></div>
+          <div id="painelFiltrarTipo" style="display:none;flex-wrap:wrap;gap:6px;margin-top:8px;"></div>
+          <div id="exportStatus" class="mono" role="status" aria-live="polite" style="font-size:11px;color:var(--muted);"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap" id="obraView" hidden style="padding-top:20px;padding-bottom:32px;">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+        <span class="mono" style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.14em;">Período do relatório</span>
+        <select id="obraPeriodo" class="action-btn" aria-label="Período do relatório da obra" style="cursor:pointer;"></select>
+        <a id="obraAbrir" class="action-btn" target="_blank" rel="noopener" style="text-decoration:none;">Abrir em tela cheia</a>
+      </div>
+      <iframe id="obraFrame" title="Relatório de monitoramento da obra" style="width:100%;height:80vh;border:1px solid var(--border);border-radius:8px;background:var(--bg-base);display:block;"></iframe>
+    </div>
+
+    <div class="wrap" id="conteudoEventos" style="padding-top:24px;padding-bottom:32px;">
+  <div id="avisoGranularidade" style="display:none;font-size:12px;color:var(--muted);margin-bottom:20px;max-width:760px;line-height:1.5;"></div>
+
+  <section id="mapa-operacional">
+    <div id="mapaOperacional"></div>
+  </section>
+
+  <section id="overview">
+    <div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:12px;">
+      <span class="badge" style="border-color:rgba(242,169,59,.4);color:var(--amber);background:rgba(242,169,59,.08);flex-shrink:0;">⚠ dados estimados</span>
+      <span style="font-size:12px;color:var(--muted2);line-height:1.5;">
+        As séries por mês, dia da semana e hora são aproximadas a partir dos gráficos do relatório de origem. Detalhes da metodologia no rodapé da página.
+      </span>
+    </div>
+    <div class="kpigrid" id="kpiGrid"></div>
+  </section>
+
+  <section id="eventos">
+    <div class="sectitle"><div><div class="eyebrow">Leitura automática</div><h2 class="disp" style="font-size:20px;margin:2px 0;">Pontos de atenção do período</h2></div></div>
+    <div class="grid2" id="insightsGrid"></div>
+  </section>
+
+  <section id="tendencias">
+    <div class="sectitle">
+      <div><div class="eyebrow">Tendência temporal</div><h2 class="disp" style="font-size:20px;margin:2px 0;">Eventos por mês</h2></div>
+      <div style="font-size:12px;color:var(--muted);" id="monthlySub">clique numa barra para destacar · valores aproximados</div>
+    </div>
+    <div class="card"><span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br br2"></span>
+      <div id="comparativoMensal" style="margin-bottom:16px;"></div>
+      <div id="monthlyChart"></div>
+    </div>
+  </section>
+
+  <section id="horario">
+    <div class="sectitle">
+      <div><div class="eyebrow">Tendência temporal</div><h2 class="disp" style="font-size:20px;margin:2px 0;">Concentração por horário</h2></div>
+      <div style="font-size:12px;color:var(--muted);">dias úteis concentram mais eventos que fins de semana</div>
+    </div>
+    <div class="card"><span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br br2"></span>
+      <div id="heatmap"></div>
+    </div>
+  </section>
+
+  <section id="tipos-evento">
+    <div class="sectitle">
+      <div><div class="eyebrow">Classificação</div><h2 class="disp" style="font-size:20px;margin:2px 0;">Tipos de evento</h2></div>
+      <div style="font-size:12px;color:var(--muted);" id="tiposSub">clique para ver detalhe</div>
+    </div>
+    <div class="card"><span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br br2"></span>
+      <div id="tiposEvento"></div>
+      <div class="legend" id="tiposLegend"></div>
+      <div id="tipoDetalhe"></div>
+    </div>
+  </section>
+
+  <section id="seguranca">
+    <div class="sectitle">
+      <div><div class="eyebrow">Segurança e conformidade</div><h2 class="disp" style="font-size:20px;margin:2px 0;">EPI, intrusão e linha cruzada</h2></div>
+      <div style="font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:center;">bases distintas <span class="badge">N=13.512</span> <span class="badge">N=18.240</span></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br br2"></span>
+        <div id="segurancaKpis" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;"></div>
+        <div style="font-size:12px;color:var(--muted);">Conformidade de EPI por item (% "Sim")</div>
+        <div id="epiItens" style="margin-top:8px;"></div>
+      </div>
+      <div class="card"><span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br br2"></span>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Top cargos monitorados</div>
+        <div id="cargosRank"></div>
+        <div style="font-size:12px;color:var(--muted);margin-top:20px;margin-bottom:8px;">Top setores monitorados</div>
+        <div id="setoresRank"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="ia">
+    <div class="sectitle"><div><div class="eyebrow">Reconhecimento</div><h2 class="disp" style="font-size:20px;margin:2px 0;">Pessoas, veículos e IA</h2></div></div>
+    <div class="grid3">
+      <div class="card"><span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br br2"></span>
+        <div id="reconhecimentoKpis" style="display:flex;flex-direction:column;gap:16px;"></div>
+      </div>
+      <div class="card"><span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br br2"></span>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Top empresas (funcionário detectado) · 4.266 detecções</div>
+        <div id="empresasRank"></div>
+      </div>
+      <div class="card"><span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br br2"></span>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Tipos de veículo detectado · 1.857 veículos</div>
+        <div id="veiculosRank"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="status-evento">
+    <div class="sectitle">
+      <div><div class="eyebrow">Ciclo de tratamento</div><h2 class="disp" style="font-size:20px;margin:2px 0;">Status do evento (IA)</h2></div>
+      <div style="font-size:12px;color:var(--muted);">10.000 eventos classificados</div>
+    </div>
+    <div class="card"><span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br br2"></span>
+      <div id="statusFunnel"></div>
+    </div>
+  </section>
+
+  <section id="ordens-servico">
+    <div id="osPainel"></div>
+  </section>
+
+  <section style="border-top:1px solid var(--border);padding-top:24px;margin-bottom:0;">
+    <div class="footer-brand">
+      <div class="brandmark" style="font-size:14px;"><span style="color:var(--muted);">central de&nbsp;</span><b>monitoramento</b></div>
+      <span class="mono" style="font-size:10px;color:var(--muted);">· Projeto de portfólio · Desenvolvido por Magno Lima Moura</span>
+    </div>
+    <div style="font-size:11px;line-height:1.6;max-width:720px;color:var(--muted);">
+      <strong style="color:var(--muted2);">Metodologia:</strong> os indicadores foram consolidados a partir do relatório de eventos da plataforma de monitoramento (Power BI), com mês, dia da semana e hora calculados a partir da data de cada evento.
+      <br><br>
+      <strong style="color:var(--muted2);">Bases amostrais:</strong> Eventos, Tipo de Evento, Funcionário, Veículo e Pessoa/IA possuem 10.000 linhas (1 por evento). As tabelas de Cargo/EPI (N=4.512) e de checagens de Intrusão/Linha Cruzada/EPI (N=18.240) têm granularidade própria e não devem ser lidas como "por evento".
+      <br><br>
+      <strong style="color:var(--muted2);">Nesta versão:</strong> as séries de mês, dia da semana e hora são aproximadas a partir dos gráficos do relatório de origem, que não traz os valores exatos por período.
+      <br><br>
+      <strong style="color:var(--muted2);">Demonstração:</strong> esta é uma versão de portfólio de um sistema desenvolvido para uma central de monitoramento 24h. Todos os nomes de clientes, obras, unidades, endereços, contas, ordens de serviço, leituras e números exibidos são <strong style="color:var(--muted2);">fictícios</strong>.
+    </div>
+  </section>
+
+    </div>
+  </div>
+</div>
+
+<div id="relatorioImpressao" class="relatorio-print">
+  <div class="relatorio-meta" style="font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin-bottom:14px;">Central de Monitoramento · Demonstração — dados fictícios</div>
+  <h1>Relatório de Eventos — Central de Monitoramento</h1>
+  <div id="relatorioMeta" class="relatorio-meta"></div>
+  <h2>Indicadores principais</h2>
+  <table id="relatorioKpis" class="relatorio-tabela"></table>
+  <h2>Eventos por mês</h2>
+  <table id="relatorioMensal" class="relatorio-tabela"></table>
+  <h2>Tipos de evento</h2>
+  <table id="relatorioTipos" class="relatorio-tabela"></table>
+  <div class="relatorio-rodape">
+    Documento gerado automaticamente pelo dashboard interativo (versão de demonstração, dados fictícios) · séries por mês, dia e hora com valores aproximados.
+  </div>
+</div>
+
+<script defer src="vendor/sheetjs/xlsx.full.min.js"></script>
+<!-- lista fictícia de relatórios de obra (demonstração) -->
+<script src="obras/obras.js"></script>
+<script>
+const fmt = n => n.toLocaleString('pt-BR');
+const pctf = n => n.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1}) + '%';
+
+// DADOS FICTÍCIOS (demonstração)
+const KPIS = { total:13240, periodo:'01/12/2025 – 30/11/2026',
+  funcionario:{pct:43.7,n:5786}, veiculo:{pct:20.4,n:2701},
+  pessoaDesconhecida:{pct:11.8,conf:92.3}, tempoMedio:74.5 };
+
+// Timestamp de última atualização dos dados
+const DATA_ATUALIZACAO = '2026-12-10T08:30:00'; // Formato ISO para facilitar parsing
+
+// Atualizar elementos do DOM com dados configurados
+function atualizarMetadados(){
+  const periodoEl = document.getElementById('periodoAtual');
+  const totalEl = document.getElementById('totalEventos');
+  const dataEl = document.getElementById('dataAtualizacao');
+
+  if(periodoEl) periodoEl.textContent = KPIS.periodo;
+  if(totalEl) totalEl.textContent = fmt(KPIS.total);
+
+  if(dataEl && DATA_ATUALIZACAO){
+    // idade dos dados (não é tempo real): âmbar após 7 dias, vermelho após 30
+    const d = new Date(DATA_ATUALIZACAO);
+    const dia = String(d.getDate()).padStart(2,'0');
+    const mes = String(d.getMonth()+1).padStart(2,'0');
+    const ano = d.getFullYear();
+    const hoje = new Date(); hoje.setHours(0,0,0,0);
+    const base = new Date(d); base.setHours(0,0,0,0);
+    const dias = Math.max(0, Math.round((hoje - base) / 864e5));
+    const ha = dias === 0 ? 'hoje' : dias === 1 ? 'há 1 dia' : 'há '+dias+' dias';
+    dataEl.textContent = 'Dados de '+dia+'/'+mes+'/'+ano+' · '+ha;
+    const fr = document.getElementById('frescor');
+    // demonstração: dados fictícios congelados — não marca como desatualizado
+    fr.classList.remove('velho', 'vencido');
+    dataEl.textContent = 'Dados fictícios de '+dia+'/'+mes+'/'+ano;
+    fr.title = 'Última carga dos dados de eventos: '+dia+'/'+mes+'/'+ano+' às '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+
+      (dias > 30 ? ' — dados com mais de 30 dias' : dias > 7 ? ' — dados com mais de 7 dias' : '');
+  }
+}
+
+const MESES = ["Dez/25","Jan/26","Fev/26","Mar/26","Abr/26","Mai/26","Jun/26","Jul/26","Ago/26","Set/26","Out/26","Nov/26"];
+const MENSAL = [1012,948,990,936,1155,1098,1127,1084,1203,1150,1176,1361].map((v,i)=>({mes:MESES[i],eventos:v}));
+
+const DIAS = ["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"];
+const SEMANAL = [1702,1688,1671,1660,1633,1118,1067].map((v,i)=>({dia:DIAS[i],eventos:v}));
+
+const HORARIO = [362,350,344,341,349,371,402,431,452,466,471,463,449,441,447,458,462,451,437,418,401,389,378,369]
+  .map((v,i)=>({hora:i,eventos:v}));
+
+const TIPOS_EVENTO = [
+  {nome:"EPI",valor:1184,cat:"seguranca"},{nome:"Intrusão",valor:1046,cat:"critico"},
+  {nome:"Linha Cruzada",valor:1012,cat:"seguranca"},{nome:"Veículo Detectado",valor:968,cat:"ia"},
+  {nome:"Reconhecimento Facial",valor:917,cat:"ia"},{nome:"Aglomeração",valor:861,cat:"operacional"},
+  {nome:"Objeto Abandonado",valor:803,cat:"operacional"},{nome:"Contagem de Pessoas",valor:779,cat:"operacional"},
+  {nome:"Fumaça",valor:702,cat:"critico"},{nome:"Objeto Removido",valor:655,cat:"operacional"},
+  {nome:"Incêndio",valor:438,cat:"critico"},{nome:"Pessoa Caída",valor:391,cat:"critico"},
+];
+const CAT_COLOR = {critico:'var(--crit)',seguranca:'var(--amber)',ia:'var(--teal)',operacional:'var(--blue)'};
+const CAT_LABEL = {critico:'Crítico',seguranca:'Segurança',ia:'IA / Reconhecimento',operacional:'Operacional'};
+
+const SEGURANCA = { intrusao:{pct:3.8,n:18240}, linhaCruzada:{pct:4.6,n:18240}, epiConforme:{pct:27.9,n:13512}, uniforme:{pct:34.2,n:13512} };
+const EPI_ITENS = [{item:"Capacete",pct:90.1},{item:"Colete",pct:86.7},{item:"Óculos",pct:81.6},{item:"Luva",pct:79.4},{item:"Máscara",pct:71.3}];
+const CARGOS = [{nome:"Servente",valor:512},{nome:"Eletricista",valor:466},{nome:"Encarregado",valor:431},{nome:"Operador de máquinas",valor:402},{nome:"Supervisor",valor:377},{nome:"Técnico",valor:351},{nome:"Vigilante",valor:333},{nome:"Engenheiro",valor:296}];
+const SETORES = [{nome:"Obras",valor:604},{nome:"Operação",valor:512},{nome:"Almoxarifado",valor:471},{nome:"Manutenção",valor:449},{nome:"Elétrica",valor:418},{nome:"Logística",valor:396},{nome:"Segurança",valor:372},{nome:"Civil",valor:351}];
+const RECONHECIMENTO = { funcionariosUnicos:468, facialComVeiculo:21.3, confMedia:91.4 };
+const EMPRESAS = [{nome:"Construtora Horizonte",valor:748},{nome:"Saneamento Litoral Verde",valor:612},{nome:"Trilhos do Jaguaribe S.A.",valor:577},{nome:"Mobilidade Atlântico",valor:541},{nome:"Agroindústria Cariri",valor:503},{nome:"Porto Seco Nordeste",valor:466},{nome:"Solar Caatinga Energia",valor:431},{nome:"Condomínio Parque das Dunas",valor:388}];
+const VEICULOS = [{tipo:"Caminhão",valor:412},{tipo:"Caminhonete",valor:367},{tipo:"Carro",valor:331},{tipo:"Motocicleta",valor:298},{tipo:"Van",valor:244},{tipo:"Ônibus",valor:189}];
+const STATUS = [{nome:"Novo",valor:1386,cor:'var(--blue)'},{nome:"Em Análise",valor:1544,cor:'var(--amber)'},{nome:"Escalonado",valor:1127,cor:'var(--crit)'},{nome:"Tratado",valor:3912,cor:'var(--teal)'},{nome:"Falso Positivo",valor:2031,cor:'var(--muted)'}];
+
+const INSIGHTS = [
+  {cor:'var(--crit)', texto:'Máscara é o item de EPI com menor conformidade entre os avaliados: 71,3% (base de 4.512 registros de cargo/EPI).'},
+  {cor:'var(--amber)', texto:'Conformidade geral de EPI está em 27,9% — bem abaixo da conformidade por item individual, indicando que poucos colaboradores usam o conjunto completo.'},
+  // calculado a partir de MENSAL (antes o texto fixo citava Nov/2025, que não é o maior mês da série)
+  (()=>{ const m = MENSAL.reduce((a,b)=> b.eventos>a.eventos ? b : a); return {cor:'var(--teal)', texto: m.mes+' concentra o maior volume de eventos do período ('+fmt(m.eventos)+' eventos · valores aproximados).'}; })(),
+  {cor:'var(--blue)', texto:'Segunda-feira é o dia com maior concentração de eventos; o fim de semana registra cerca de 35% menos ocorrências que os dias úteis.'},
+];
+
+let mesSelecionado = null;
+let tipoSelecionado = null;
+let baseSelecionada = null;
+let painelFiltrarAberto = false;
+let exportandoBase = false;
+// Obras com relatório de monitoramento (fictícias), listadas em obras/obras.js
+const OBRAS = Array.isArray(window.OBRAS) ? window.OBRAS : [];
+// Bases monitoradas sem dados de eventos na fonte do Power BI: no menu de bases, abrem o relatório de obra delas
+const BASES_SO_RELATORIO = [];   // demonstração: todas as obras fictícias aparecem no grupo "Relatórios de obra"
+let obraSelecionada = null;   // id da obra (ex.: 'adutora-sertao-a')
+let obraPeriodo = null;       // período exibido (ex.: '30-11_06-12-2026')
+
+function lerFiltrosDaUrl(){
+  const params = new URLSearchParams(window.location.search);
+  const mes = params.get('mes');
+  const tipo = params.get('tipo');
+  const base = params.get('base');
+  const obra = params.get('obra');
+  if(mes && MESES.includes(mes)) mesSelecionado = mes;
+  if(tipo && TIPOS_EVENTO.some(t=>t.nome===tipo)) tipoSelecionado = tipo;
+  if(base && EMPRESAS.some(e=>e.nome===base)) baseSelecionada = base;
+  const o = OBRAS.find(x=>x.id===obra);
+  if(o){
+    obraSelecionada = o.id;
+    const p = params.get('periodo');
+    obraPeriodo = o.periodos.some(x=>x.periodo===p) ? p : o.periodos[0].periodo;
+  }
+}
+
+function sincronizarUrl(){
+  const params = new URLSearchParams();
+  if(obraSelecionada){
+    params.set('obra', obraSelecionada);
+    params.set('periodo', obraPeriodo);
+    window.history.replaceState(null, '', window.location.pathname + '?' + params.toString());
+    return;
+  }
+  if(mesSelecionado) params.set('mes', mesSelecionado);
+  if(tipoSelecionado) params.set('tipo', tipoSelecionado);
+  if(baseSelecionada) params.set('base', baseSelecionada);
+  const qs = params.toString();
+  const novaUrl = window.location.pathname + (qs ? '?'+qs : '');
+  window.history.replaceState(null, '', novaUrl);
+}
+
+function iconLock(){return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8A93A6" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';}
+function iconWrap(svg,color){return '<span aria-hidden="true" style="display:inline-flex;color:'+color+';">'+svg+'</span>';}
+
+// Torna um elemento não-nativo (div) ativável por clique e por teclado (Enter/Espaço),
+// com os atributos ARIA de um botão de alternância — necessário porque as barras dos
+// gráficos usam <div> (para herdar o layout flex) em vez de <button>.
+function tornarAtivavel(el, onActivate, pressed){
+  el.setAttribute('role','button');
+  el.setAttribute('tabindex','0');
+  el.setAttribute('aria-pressed', pressed ? 'true' : 'false');
+  el.addEventListener('keydown', e=>{
+    if(e.key==='Enter' || e.key===' '){ e.preventDefault(); onActivate(); }
+  });
+  el.addEventListener('click', onActivate);
+}
+const ICONS = {
+  scan:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/></svg>',
+  clock:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>',
+  users:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+  car:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 17h14M5 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0zm14 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0zM3 17V9l2-5h14l2 5v8"/></svg>',
+  alert:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>',
+  shield:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+  info:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>',
+};
+
+document.getElementById('lockpattern').innerHTML = Array.from({length:14}).map(()=>iconLock()).join('');
+
+const themeToggle = document.getElementById('themeToggle');
+const logoImg = document.getElementById('logoImg');
+const themeToggleLabel = document.getElementById('themeToggleLabel');
+
+function aplicarTema(tema){
+  document.documentElement.setAttribute('data-theme', tema);
+  logoImg.src = tema === 'light' ? 'assets/logo-escuro.svg' : 'assets/logo-branco.svg';
+  themeToggleLabel.textContent = tema === 'light' ? 'ver modo escuro' : 'ver modo claro';
+  try{ localStorage.setItem('demo-tema', tema); }catch(e){}
+  const frame = document.getElementById('obraFrame');
+  if(frame && frame.contentWindow) frame.contentWindow.postMessage({tipo:'tema', tema}, '*');
+}
+function menuOculto(sim){
+  document.body.classList.toggle('menu-oculto', sim);
+  try{ localStorage.setItem('demo-menu', sim ? 'oculto' : 'visivel'); }catch(e){}
+  window.dispatchEvent(new Event('resize'));   // o mapa (Leaflet) e os gráficos refazem o tamanho
+}
+document.getElementById('menuRecolher').onclick = ()=>menuOculto(true);
+document.getElementById('menuAbrir').onclick = ()=>menuOculto(false);
+try{ if(localStorage.getItem('demo-menu') === 'oculto') document.body.classList.add('menu-oculto'); }catch(e){}
+
+themeToggle.onclick = ()=>{
+  aplicarTema(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
+};
+(function(){
+  let temaInicial = 'dark';
+  try{
+    const salvo = localStorage.getItem('demo-tema');
+    if(salvo === 'light' || salvo === 'dark') temaInicial = salvo;
+  }catch(e){}
+  aplicarTema(temaInicial);
+})();
+
+document.getElementById('btnFiltrar').onclick = ()=>{
+  painelFiltrarAberto = !painelFiltrarAberto;
+  renderPainelFiltrarTipo();
+  if(painelFiltrarAberto){
+    document.getElementById('tipos-evento').scrollIntoView({behavior: movimentoReduzido ? 'auto' : 'smooth', block:'start'});
+  }
+};
+document.getElementById('btnExportar').onclick = ()=>{
+  if(obraSelecionada) exportarRelatorioObra();
+  else if(baseSelecionada) exportarRelatorioBase(); else exportarRelatorio();
+};
+
+// No menu, as obras usam o prefixo "obra:" para não colidir com o nome das bases
+const baseSelect = document.getElementById('baseSelect');
+baseSelect.onchange = ()=>{
+  const v = baseSelect.value;
+  if(v.startsWith('obra:')){
+    const o = OBRAS.find(x=>x.id===v.slice(5));
+    obraSelecionada = o.id;
+    obraPeriodo = o.periodos[0].periodo;
+    baseSelecionada = null;
+  }else{
+    obraSelecionada = null;
+    baseSelecionada = v || null;
+  }
+  renderAll();
+};
+function renderBaseSelect(){
+  if(baseSelect.dataset.populated !== '1'){
+    const opt = (v,t) => '<option value="'+esc(v)+'">'+esc(t)+'</option>';
+    baseSelect.innerHTML = opt('', 'Todas as bases') +
+      (OBRAS.length ? '<optgroup label="Bases monitoradas">' : '') +
+      EMPRESAS.map(e=>opt(e.nome, e.nome)).join('') +
+      BASES_SO_RELATORIO.filter(b=>OBRAS.some(o=>o.id===b.obra)).map(b=>opt('obra:'+b.obra, b.nome)).join('') +
+      (OBRAS.length ? '</optgroup><optgroup label="Relatórios de obra">' + OBRAS.map(o=>opt('obra:'+o.id, o.nome)).join('') + '</optgroup>' : '');
+    baseSelect.dataset.populated = '1';
+  }
+  baseSelect.value = obraSelecionada ? 'obra:'+obraSelecionada : (baseSelecionada || '');
+  const btn = document.getElementById('btnExportar');
+  btn.textContent = obraSelecionada ? 'Exportar relatório da obra' : (baseSelecionada ? 'Exportar relatório da base' : 'Exportar');
+}
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ddmmaaaa = iso => iso.slice(8,10)+'/'+iso.slice(5,7)+'/'+iso.slice(0,4);
+function obraAtual(){ return OBRAS.find(o=>o.id===obraSelecionada) || null; }
+function periodoAtual(){ const o = obraAtual(); return o ? (o.periodos.find(p=>p.periodo===obraPeriodo) || o.periodos[0]) : null; }
+function caminhoObra(){ return 'obras/'+encodeURIComponent(obraSelecionada)+'/'+encodeURIComponent(periodoAtual().periodo)+'/'; }
+
+// Ao escolher uma obra, o conteúdo de eventos dá lugar ao relatório de monitoramento dela (mesmo layout do PDF)
+function renderObra(){
+  const ativo = !!obraSelecionada;
+  document.getElementById('obraView').hidden = !ativo;
+  document.getElementById('conteudoEventos').hidden = ativo;
+  ['mesFiltros','fbPeriodoLbl','btnFiltrar','subtituloEventos','filtrosAtivos','painelFiltrarTipo','avisoGranularidade'].forEach(id => { const el = document.getElementById(id); if(el) el.hidden = ativo; });
+  if(!ativo){ document.getElementById('obraFrame').removeAttribute('src'); return; }
+  const o = obraAtual(), p = periodoAtual();
+  const sel = document.getElementById('obraPeriodo');
+  sel.innerHTML = o.periodos.map(x => '<option value="'+esc(x.periodo)+'">'+ddmmaaaa(x.de)+' a '+ddmmaaaa(x.ate)+'</option>').join('');
+  sel.value = p.periodo;
+  const tema = document.documentElement.getAttribute('data-theme') || 'dark';
+  const frame = document.getElementById('obraFrame');
+  const src = caminhoObra()+'index.html?embed=1&tema='+tema;
+  if(frame.getAttribute('src') !== src){ frame.style.height = '80vh'; frame.setAttribute('src', src); }
+  document.getElementById('obraAbrir').href = caminhoObra()+'index.html';
+}
+document.getElementById('obraPeriodo').onchange = e => { obraPeriodo = e.target.value; renderAll(); };
+// o relatório embutido avisa a própria altura, para o iframe não ter barra de rolagem interna
+window.addEventListener('message', e => {
+  const frame = document.getElementById('obraFrame');
+  if(e.source === frame.contentWindow && e.data && e.data.tipo === 'altura-obra') frame.style.height = Math.max(400, e.data.h + 4) + 'px';
+});
+
+function exportarRelatorioObra(){
+  const p = periodoAtual();
+  if(!p || !p.pdf){ setExportStatus('Demonstração: os PDFs dos relatórios não são publicados. Use “Abrir em tela cheia” e imprima (Ctrl+P) para gerar um PDF.', true); return; }
+  const a = document.createElement('a');
+  a.href = caminhoObra()+encodeURIComponent(p.pdf);
+  a.download = p.pdf;
+  document.body.appendChild(a); a.click(); a.remove();
+  setExportStatus('Relatório "'+p.pdf+'" baixado.', false);
+}
+
+function renderMesFiltros(){
+  const el = document.getElementById('mesFiltros');
+  el.innerHTML = MESES.map(m => '<button class="pill'+(mesSelecionado===m?' active':'')+'" data-mes="'+m+'">'+m+'</button>').join('')
+    + (mesSelecionado ? '<button class="btn-clear" id="clearMes">limpar filtro ×</button>' : '');
+  el.querySelectorAll('[data-mes]').forEach(btn=>{
+    btn.onclick = ()=>{ mesSelecionado = mesSelecionado===btn.dataset.mes ? null : btn.dataset.mes; renderAll(); };
+    btn.setAttribute('aria-pressed', mesSelecionado===btn.dataset.mes ? 'true' : 'false');
+  });
+  const ativo = el.querySelector('.pill.active');
+  if(ativo) el.scrollLeft = ativo.offsetLeft - el.clientWidth/2 + ativo.offsetWidth/2;   // faixa rolável: mês escolhido à vista
+  const clr = document.getElementById('clearMes');
+  if(clr) clr.onclick = ()=>{ mesSelecionado=null; renderAll(); };
+}
+
+function renderFiltrosAtivos(){
+  const el = document.getElementById('filtrosAtivos');
+  const chips = [];
+  if(mesSelecionado) chips.push('<span class="filter-chip"><span class="k">Mês</span>'+mesSelecionado+'<button data-clear="mes" title="remover filtro de mês">×</button></span>');
+  if(tipoSelecionado) chips.push('<span class="filter-chip"><span class="k">Tipo</span>'+tipoSelecionado+'<button data-clear="tipo" title="remover filtro de tipo">×</button></span>');
+  if(baseSelecionada) chips.push('<span class="filter-chip"><span class="k">Base</span>'+baseSelecionada+'<button data-clear="base" title="remover base selecionada">×</button></span>');
+  if(!chips.length){ el.innerHTML=''; return; }
+  el.innerHTML = '<span class="mono" style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.14em;">Filtros ativos</span>' + chips.join('');
+  el.querySelectorAll('[data-clear]').forEach(btn=>{
+    btn.onclick = ()=>{
+      if(btn.dataset.clear==='mes') mesSelecionado = null;
+      if(btn.dataset.clear==='tipo') tipoSelecionado = null;
+      if(btn.dataset.clear==='base') baseSelecionada = null;
+      renderAll();
+    };
+  });
+  const clearAll = document.getElementById('clearAllFiltros');
+  if(clearAll) clearAll.onclick = ()=>{ mesSelecionado=null; tipoSelecionado=null; baseSelecionada=null; renderAll(); };
+}
+
+function renderBarraFiltros(){
+  const n = (mesSelecionado?1:0) + (tipoSelecionado?1:0) + (baseSelecionada||obraSelecionada?1:0);
+  document.getElementById('btnLimpar').hidden = n === 0;
+  document.getElementById('fbConta').textContent = n ? '· '+n : '';
+}
+document.getElementById('btnLimpar').onclick = ()=>{
+  mesSelecionado = null; tipoSelecionado = null; baseSelecionada = null; obraSelecionada = null; painelFiltrarAberto = false;
+  renderAll();
+};
+document.getElementById('fbToggle').onclick = ()=>{
+  const bar = document.getElementById('filterbar');
+  const aberta = bar.classList.toggle('aberta');
+  document.getElementById('fbToggle').setAttribute('aria-expanded', aberta ? 'true' : 'false');
+};
+
+function renderAvisoGranularidade(){
+  const el = document.getElementById('avisoGranularidade');
+  if(!mesSelecionado && !tipoSelecionado && !baseSelecionada){ el.style.display='none'; el.innerHTML=''; return; }
+  el.style.display='block';
+  let texto = '<strong style="color:var(--muted2);">Sobre o filtro ativo:</strong> o total de eventos e o comparativo mensal já refletem o mês selecionado. '+
+    'Os demais indicadores (tempo médio, funcionário/veículo detectado, EPI, segurança, reconhecimento e status) mostram sempre o <strong style="color:var(--muted2);">período completo</strong> — a fonte de dados não permite recorte por mês ou tipo nessas seções.';
+  if(baseSelecionada){
+    texto += ' A base <strong style="color:var(--muted2);">'+baseSelecionada+'</strong> só possui granularidade própria no indicador "funcionário detectado" — os demais números da fonte não são quebrados por base.';
+  }
+  el.innerHTML = texto;
+}
+
+function renderPainelFiltrarTipo(){
+  const btn = document.getElementById('btnFiltrar');
+  const painel = document.getElementById('painelFiltrarTipo');
+  btn.classList.toggle('active', painelFiltrarAberto);
+  painel.style.display = painelFiltrarAberto ? 'flex' : 'none';
+  if(!painelFiltrarAberto) return;
+  painel.innerHTML = '<span class="mono" style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.14em;align-self:center;">Filtrar por tipo (mesmo filtro da seção "Tipos de evento" abaixo)</span>' +
+    TIPOS_EVENTO.map(t=>'<button class="pill'+(tipoSelecionado===t.nome?' active':'')+'" data-tipofiltro="'+t.nome+'">'+t.nome+'</button>').join('');
+  painel.querySelectorAll('[data-tipofiltro]').forEach(b=>{
+    b.onclick = ()=>{ tipoSelecionado = tipoSelecionado===b.dataset.tipofiltro ? null : b.dataset.tipofiltro; renderAll(); };
+  });
+}
+
+function renderRelatorioImpressao(){
+  const agora = new Date();
+  const geradoEm = agora.toLocaleDateString('pt-BR')+' às '+agora.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  const mesObjImpr = mesSelecionado ? MENSAL.find(d=>d.mes===mesSelecionado) : null;
+
+  document.getElementById('relatorioMeta').innerHTML =
+    '<div>Período: '+KPIS.periodo+'</div>'+
+    '<div>Gerado em: '+geradoEm+'</div>'+
+    '<div>Filtro de mês: '+(mesSelecionado || 'nenhum')+' · Filtro de tipo: '+(tipoSelecionado || 'nenhum')+'</div>'+
+    (mesSelecionado||tipoSelecionado ? '<div style="margin-top:4px;font-style:italic;">Apenas "Total de eventos" reflete o filtro de mês. Os demais indicadores desta tabela referem-se ao período completo — a base de origem não permite recorte por mês/tipo para eles.</div>' : '');
+
+  document.getElementById('relatorioKpis').innerHTML =
+    '<tr><th>Indicador</th><th>Valor</th></tr>'+
+    '<tr><td>Total de eventos'+(mesObjImpr?' — '+mesObjImpr.mes:' (período completo)')+'</td><td>'+(mesObjImpr?fmt(mesObjImpr.eventos):fmt(KPIS.total))+'</td></tr>'+
+    '<tr><td>Tempo médio por evento (período completo)</td><td>'+KPIS.tempoMedio.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'s</td></tr>'+
+    '<tr><td>Funcionário detectado (período completo)</td><td>'+pctf(KPIS.funcionario.pct)+' ('+fmt(KPIS.funcionario.n)+')</td></tr>'+
+    '<tr><td>Veículo detectado (período completo)</td><td>'+pctf(KPIS.veiculo.pct)+' ('+fmt(KPIS.veiculo.n)+')</td></tr>'+
+    '<tr><td>Pessoa desconhecida (período completo)</td><td>'+pctf(KPIS.pessoaDesconhecida.pct)+'</td></tr>'+
+    '<tr><td>EPI conforme (período completo)</td><td>'+pctf(SEGURANCA.epiConforme.pct)+'</td></tr>';
+
+  document.getElementById('relatorioMensal').innerHTML =
+    '<tr><th>Mês</th><th>Eventos</th></tr>'+
+    MENSAL.map(d=>'<tr><td>'+d.mes+'</td><td>'+fmt(d.eventos)+'</td></tr>').join('');
+
+  document.getElementById('relatorioTipos').innerHTML =
+    '<tr><th>Tipo de evento</th><th>Ocorrências</th><th>Categoria</th></tr>'+
+    TIPOS_EVENTO.map(t=>'<tr><td>'+t.nome+'</td><td>'+fmt(t.valor)+'</td><td>'+CAT_LABEL[t.cat]+'</td></tr>').join('');
+}
+
+function exportarRelatorio(){
+  renderRelatorioImpressao();
+  window.print();
+}
+
+function slugify(texto){
+  return texto
+    .normalize('NFD').replace(/[̀-ͯ]/g,'')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g,'-')
+    .replace(/(^-|-$)/g,'');
+}
+
+function dataArquivoHoje(){
+  const d = new Date();
+  const pad = n => String(n).padStart(2,'0');
+  return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+}
+
+function setExportStatus(msg, isErro){
+  const el = document.getElementById('exportStatus');
+  if(!el) return;
+  el.textContent = msg || '';
+  el.style.color = isErro ? 'var(--crit)' : 'var(--muted)';
+}
+
+// Exporta um .xlsx com os dados da base (empresa) selecionada. A unica
+// metrica com granularidade real por base na fonte de dados e "funcionario
+// detectado" — as demais abas trazem o periodo completo do dashboard,
+// deixado explicito na planilha para nao sugerir uma precisao que a fonte
+// nao tem (mesmo criterio de honestidade aplicado nos demais filtros).
+async function exportarRelatorioBase(){
+  if(exportandoBase) return;
+
+  const empresa = EMPRESAS.find(e=>e.nome===baseSelecionada);
+  if(!empresa){
+    setExportStatus('Selecione uma base válida antes de exportar.', true);
+    return;
+  }
+  if(typeof XLSX === 'undefined'){
+    setExportStatus('Não foi possível carregar o gerador de planilhas (verifique sua conexão) — tente novamente.', true);
+    return;
+  }
+
+  exportandoBase = true;
+  const btn = document.getElementById('btnExportar');
+  const textoOriginal = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Gerando relatório...';
+  setExportStatus('Gerando relatório de "'+empresa.nome+'"…', false);
+
+  try{
+    const mesObj = mesSelecionado ? MENSAL.find(d=>d.mes===mesSelecionado) : null;
+    const geradoEm = new Date().toLocaleString('pt-BR');
+
+    const resumoLinhas = [
+      ['Relatório de eventos por base — Central de Monitoramento (dados fictícios)'],
+      [],
+      ['Base / empresa', empresa.nome],
+      ['Funcionário detectado nesta base (ocorrências)', empresa.valor],
+      ['% do total de funcionários detectados (N='+fmt(KPIS.funcionario.n)+')', pctf((empresa.valor/KPIS.funcionario.n)*100)],
+      ['Período do dashboard', KPIS.periodo],
+      ['Filtro de mês ativo', mesSelecionado || 'nenhum'],
+      ['Filtro de tipo ativo', tipoSelecionado || 'nenhum'],
+      ['Gerado em', geradoEm],
+      [],
+      ['Observação: "Funcionário detectado" é o único indicador com granularidade por base nesta fonte de dados. As demais abas trazem o período completo do dashboard, não apenas desta base.'],
+    ];
+
+    const kpisLinhas = [
+      ['Indicador','Valor'],
+      ['Total de eventos'+(mesObj?' — '+mesObj.mes:' (período completo)'), mesObj?mesObj.eventos:KPIS.total],
+      ['Tempo médio por evento (período completo)', KPIS.tempoMedio.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'s'],
+      ['Funcionário detectado — geral (período completo)', pctf(KPIS.funcionario.pct)+' ('+fmt(KPIS.funcionario.n)+')'],
+      ['Veículo detectado (período completo)', pctf(KPIS.veiculo.pct)+' ('+fmt(KPIS.veiculo.n)+')'],
+      ['Pessoa desconhecida (período completo)', pctf(KPIS.pessoaDesconhecida.pct)],
+      ['EPI conforme (período completo)', pctf(SEGURANCA.epiConforme.pct)],
+    ];
+
+    const mensalLinhas = [['Mês','Eventos'], ...MENSAL.map(d=>[d.mes, d.eventos])];
+    const tiposLinhas = [['Tipo de evento','Ocorrências','Categoria'], ...TIPOS_EVENTO.map(t=>[t.nome, t.valor, CAT_LABEL[t.cat]])];
+
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(resumoLinhas), 'Base selecionada');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(kpisLinhas), 'Indicadores gerais');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(mensalLinhas), 'Eventos por mês');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(tiposLinhas), 'Tipos de evento');
+
+    const nomeArquivo = 'relatorio_'+slugify(empresa.nome)+'_'+dataArquivoHoje()+'.xlsx';
+    XLSX.writeFile(wb, nomeArquivo);
+    setExportStatus('Relatório "'+nomeArquivo+'" baixado.', false);
+  }catch(err){
+    console.error('Falha ao exportar relatório da base', err);
+    setExportStatus('Falha ao gerar o relatório. Tente novamente.', true);
+  }finally{
+    exportandoBase = false;
+    btn.disabled = false;
+    btn.textContent = textoOriginal;
+  }
+}
+
+// títulos curtos para caber numa linha (o nome completo fica no tooltip)
+const KPI_CURTO = {'Funcionário detectado':'Func. detectado','Veículo detectado':'Veíc. detectado','Pessoa desconhecida':'Pessoa desconh.','EPI conforme (geral)':'EPI conforme'};
+function kpiCard(icon,label,value,sub,accent){
+  return '<div class="card" style="min-height:118px;display:flex;flex-direction:column;gap:8px;">'+
+    '<span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br br2"></span>'+
+    '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;height:18px;">'+
+      '<span class="kpi-lbl" title="'+esc(label)+'">'+(KPI_CURTO[label] || label)+'</span>'+
+      '<span style="color:'+accent+';flex-shrink:0;">'+icon+'</span>'+
+    '</div>'+
+    '<div class="kval">'+value+'</div>'+
+    (sub ? '<div style="font-size:12px;color:var(--muted);">'+sub+'</div>' : '') +
+  '</div>';
+}
+
+function renderKpis(){
+  const mesObj = mesSelecionado ? MENSAL.find(d=>d.mes===mesSelecionado) : null;
+  const selo = ' <span class="badge" title="Este indicador não tem granularidade mensal/por tipo na base de origem — sempre mostra o período completo">período completo</span>';
+
+  const totalLabel = mesObj ? 'Eventos em '+mesObj.mes : 'Total de eventos';
+  const totalValue = mesObj ? fmt(mesObj.eventos) : fmt(KPIS.total);
+  const totalSub = mesObj ? 'Mês selecionado · 1 de 12 meses' : ('Período completo · 12 meses' + (tipoSelecionado ? selo : ''));
+
+  document.getElementById('kpiGrid').innerHTML =
+    kpiCard(ICONS.scan,totalLabel,totalValue,totalSub,'var(--blue)') +
+    kpiCard(ICONS.clock,'Tempo médio',KPIS.tempoMedio.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'s','por evento analisado pela IA'+(mesSelecionado||tipoSelecionado?selo:''),'var(--teal)') +
+    kpiCard(ICONS.users,'Funcionário detectado',pctf(KPIS.funcionario.pct),fmt(KPIS.funcionario.n)+' ocorrências'+(mesSelecionado||tipoSelecionado?selo:''),'var(--teal)') +
+    kpiCard(ICONS.car,'Veículo detectado',pctf(KPIS.veiculo.pct),fmt(KPIS.veiculo.n)+' ocorrências'+(mesSelecionado||tipoSelecionado?selo:''),'var(--blue)') +
+    kpiCard(ICONS.alert,'Pessoa desconhecida',pctf(KPIS.pessoaDesconhecida.pct),'confiança média '+pctf(KPIS.pessoaDesconhecida.conf)+(mesSelecionado||tipoSelecionado?selo:''),'var(--crit)') +
+    kpiCard(ICONS.shield,'EPI conforme (geral)',pctf(SEGURANCA.epiConforme.pct),'subconjunto <span class="badge">N='+fmt(SEGURANCA.epiConforme.n)+'</span>'+(mesSelecionado||tipoSelecionado?selo:''),'var(--amber)');
+}
+
+function renderInsights(){
+  document.getElementById('insightsGrid').innerHTML = INSIGHTS.map(ins =>
+    '<div class="card insight"><span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br br2"></span>'+
+    '<span style="color:'+ins.cor+';margin-top:2px;">'+ICONS.alert+'</span><p>'+ins.texto+'</p></div>'
+  ).join('');
+}
+
+function renderMonthly(){
+  const max = Math.max(...MENSAL.map(d=>d.eventos));
+  // cor neutra para volume; destaque só no mês selecionado (ou no mais recente, sem filtro)
+  const iDest = mesSelecionado ? MENSAL.findIndex(d=>d.mes===mesSelecionado) : MENSAL.length-1;
+  const bars = MENSAL.map((d,i)=>{
+    const h = (d.eventos/max)*140;
+    const dest = i===iDest;
+    const cor = dest ? 'var(--blue)' : (mesSelecionado ? 'var(--border)' : 'color-mix(in srgb, var(--blue) 38%, var(--bg-surface))');
+    const [m, a] = d.mes.split('/');
+    return '<div class="mcol'+(dest?' dest':'')+'" data-mes="'+d.mes+'" aria-label="Destacar '+d.mes+': '+fmt(d.eventos)+' eventos (aproximado)" title="'+d.mes+': '+fmt(d.eventos)+' eventos (aprox.)">'+
+      '<div class="mval">'+fmt(d.eventos)+'</div>'+
+      '<div class="mbar" style="--i:'+i+';width:70%;height:'+h+'px;border-radius:3px 3px 0 0;background:'+cor+';"></div>'+
+      '<div class="mlbl">'+m+'<span class="ano">/'+a+'</span></div>'+
+    '</div>';
+  }).join('');
+  document.getElementById('monthlyChart').innerHTML = '<div class="mchart">'+bars+'</div>';
+  document.querySelectorAll('#monthlyChart [data-mes]').forEach(el=>{
+    tornarAtivavel(el, ()=>{ mesSelecionado = mesSelecionado===el.dataset.mes ? null : el.dataset.mes; renderAll(); }, mesSelecionado===el.dataset.mes);
+  });
+  document.getElementById('monthlySub').textContent = tipoSelecionado
+    ? 'contexto do filtro de tipo: '+tipoSelecionado+' · valores aproximados'
+    : 'clique numa barra para destacar · valores aproximados';
+}
+
+function renderComparativoMensal(){
+  const idxAtual = mesSelecionado ? MENSAL.findIndex(d=>d.mes===mesSelecionado) : MENSAL.length-1;
+  const atual = MENSAL[idxAtual];
+  const anterior = idxAtual>0 ? MENSAL[idxAtual-1] : null;
+  const el = document.getElementById('comparativoMensal');
+  if(!anterior){
+    el.innerHTML = '<div class="footnote">'+atual.mes+' é o primeiro mês do período — sem mês anterior para comparar.</div>';
+    return;
+  }
+  const delta = atual.eventos - anterior.eventos;
+  const pct = (delta/anterior.eventos)*100;
+  const subiu = delta > 0;
+  const cor = delta===0 ? 'var(--muted)' : (subiu ? 'var(--amber)' : 'var(--teal)');
+  const seta = delta===0 ? '→' : (subiu ? '↑' : '↓');
+  el.innerHTML =
+    '<div style="display:flex;gap:20px;align-items:baseline;flex-wrap:wrap;">'+
+      '<div><div class="mono" style="font-size:11px;text-transform:uppercase;color:var(--muted);">'+(mesSelecionado?'Mês selecionado':'Mês mais recente')+'</div>'+
+        '<div class="kval" style="font-size:24px;">'+fmt(atual.eventos)+'<span style="font-size:13px;color:var(--muted);font-family:\'Inter\',sans-serif;"> · '+atual.mes+'</span></div></div>'+
+      '<div style="color:'+cor+';font-size:20px;">'+seta+' '+pctf(Math.abs(pct))+'</div>'+
+      '<div><div class="mono" style="font-size:11px;text-transform:uppercase;color:var(--muted);">vs. mês anterior</div>'+
+        '<div style="font-size:14px;color:var(--muted2);">'+fmt(anterior.eventos)+' · '+anterior.mes+'</div></div>'+
+    '</div>';
+}
+
+function renderHeatmap(){
+  // estimativa por célula = eventos do dia × participação da hora no total (as duas séries já são aproximadas)
+  const somaH = HORARIO.reduce((a,h)=>a+h.eventos, 0);
+  const est = (d,h) => d.eventos * h.eventos / somaH;
+  const vals = SEMANAL.flatMap(d => HORARIO.map(h => est(d,h)));
+  const vmin = Math.min(...vals), vmax = Math.max(...vals);
+  const cor = v => 'color-mix(in srgb, var(--blue) '+(10 + 85*(v - vmin)/(vmax - vmin || 1)).toFixed(0)+'%, var(--bg-surface))';
+  const hh = h => String(h.hora).padStart(2,'0')+'h';
+  const hourLabels = HORARIO.filter((_,i)=>i%4===0).map(h=>'<div>'+hh(h)+'</div>').join('');
+  const rows = SEMANAL.map(dia=>{
+    const cells = HORARIO.map(h=>{
+      const v = est(dia,h), txt = dia.dia+' · '+hh(h)+': ~'+fmt(Math.round(v))+' eventos (estimativa)';
+      return '<div class="heat-cell" title="'+txt+'" data-leitura="'+txt+'" style="background:'+cor(v)+';"></div>';
+    }).join('');
+    return '<div class="heat-row"><div class="heat-daylabel">'+dia.dia+'</div><div class="heat-cells">'+cells+'</div></div>';
+  }).join('');
+  const el = document.getElementById('heatmap');
+  el.innerHTML =
+    '<div class="heat-scroll"><div class="heat-inner">'+
+      '<div class="heat-hourlabels">'+hourLabels+'</div>' + rows +
+    '</div></div>' +
+    '<div class="heat-scroll-hint">← deslize para o lado para ver todas as horas →</div>' +
+    '<div class="heat-legenda"><span>menor ~'+fmt(Math.round(vmin))+'</span><span class="grad" style="background:linear-gradient(90deg,'+cor(vmin)+','+cor(vmax)+');"></span><span>maior ~'+fmt(Math.round(vmax))+' eventos por célula</span></div>' +
+    '<div class="heat-leitura" id="heatLeitura" aria-live="polite">Passe o mouse ou toque numa célula para ver o valor.</div>' +
+    '<div class="footnote">Escala do menor ao maior valor. Estimativa por célula = eventos do dia × participação da hora no total; as duas séries são aproximadas.</div>';
+  const leitura = document.getElementById('heatLeitura');
+  el.querySelectorAll('.heat-cell').forEach(c => {
+    c.onmouseenter = c.onclick = () => { leitura.textContent = c.dataset.leitura; };
+  });
+}
+
+function renderTipos(){
+  const max = Math.max(...TIPOS_EVENTO.map(t=>t.valor));
+  document.getElementById('tiposEvento').innerHTML = TIPOS_EVENTO.map(t=>{
+    const dim = tipoSelecionado!==null && tipoSelecionado!==t.nome;
+    return '<div class="barrow clickable" data-tipo="'+t.nome+'" aria-label="Filtrar por '+t.nome+': '+fmt(t.valor)+' ocorrências">'+
+      '<div class="lbl" title="'+t.nome+'" style="color:'+(tipoSelecionado===t.nome?'var(--text)':'var(--muted2)')+';">'+t.nome+'</div>'+
+      '<div class="track"><div class="fill" style="width:'+((t.valor/max)*100)+'%;background:'+CAT_COLOR[t.cat]+';opacity:'+(dim?0.25:1)+';"></div></div>'+
+      '<div class="val">'+fmt(t.valor)+'</div>'+
+    '</div>';
+  }).join('');
+  document.querySelectorAll('#tiposEvento [data-tipo]').forEach(el=>{
+    tornarAtivavel(el, ()=>{ tipoSelecionado = tipoSelecionado===el.dataset.tipo ? null : el.dataset.tipo; renderAll(); }, tipoSelecionado===el.dataset.tipo);
+  });
+  document.getElementById('tiposLegend').innerHTML = Object.entries(CAT_LABEL).map(([k,v])=>
+    '<span><span class="dot" style="background:'+CAT_COLOR[k]+';"></span>'+v+'</span>'
+  ).join('');
+  const detalhe = TIPOS_EVENTO.find(t=>t.nome===tipoSelecionado);
+  document.getElementById('tipoDetalhe').innerHTML = detalhe ?
+    '<div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border);display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:14px;color:var(--muted2);">'+
+    '<span style="display:flex;gap:8px;align-items:center;"><span style="color:var(--brand);">'+ICONS.info+'</span><span><strong style="color:var(--text);">'+detalhe.nome+'</strong> · '+fmt(detalhe.valor)+' ocorrências · categoria '+CAT_LABEL[detalhe.cat]+'</span></span>'+
+    '<button class="btn-clear" id="clearTipo">limpar filtro ×</button></div>' : '';
+  const clearTipo = document.getElementById('clearTipo');
+  if(clearTipo) clearTipo.onclick = ()=>{ tipoSelecionado=null; renderAll(); };
+  document.getElementById('tiposSub').textContent = mesSelecionado
+    ? 'contexto do filtro de mês: '+mesSelecionado+' · clique para ver detalhe'
+    : 'clique para ver detalhe';
+}
+
+function rankBars(data,keyName,valueName,max,color){
+  return data.map(d=>
+    '<div class="barrow"><div class="lbl" title="'+esc(d[keyName])+'">'+d[keyName]+'</div>'+
+    '<div class="track"><div class="fill" style="width:'+((d[valueName]/max)*100)+'%;background:'+color+';"></div></div>'+
+    '<div class="val">'+fmt(d[valueName])+'</div></div>'
+  ).join('');
+}
+
+function renderSeguranca(){
+  document.getElementById('segurancaKpis').innerHTML =
+    '<div><div class="mono" style="font-size:11px;text-transform:uppercase;color:var(--muted);">Taxa de intrusão</div><div class="kval" style="font-size:22px;color:var(--crit);">'+pctf(SEGURANCA.intrusao.pct)+'</div></div>'+
+    '<div><div class="mono" style="font-size:11px;text-transform:uppercase;color:var(--muted);">Taxa de linha cruzada</div><div class="kval" style="font-size:22px;color:var(--crit);">'+pctf(SEGURANCA.linhaCruzada.pct)+'</div></div>'+
+    '<div><div class="mono" style="font-size:11px;text-transform:uppercase;color:var(--muted);">EPI conforme (geral)</div><div class="kval" style="font-size:22px;color:var(--amber);">'+pctf(SEGURANCA.epiConforme.pct)+'</div></div>'+
+    '<div><div class="mono" style="font-size:11px;text-transform:uppercase;color:var(--muted);">Uso de uniforme</div><div class="kval" style="font-size:22px;color:var(--amber);">'+pctf(SEGURANCA.uniforme.pct)+'</div></div>';
+  document.getElementById('epiItens').innerHTML = EPI_ITENS.map(e=>{
+    const c = e.pct>=85?'var(--teal)':e.pct>=70?'var(--amber)':'var(--crit)';
+    return '<div class="barrow"><div class="lbl" style="width:80px;">'+e.item+'</div><div class="track"><div class="fill" style="width:'+e.pct+'%;background:'+c+';"></div></div><div class="val">'+pctf(e.pct)+'</div></div>';
+  }).join('');
+  document.getElementById('cargosRank').innerHTML = rankBars(CARGOS,'nome','valor',Math.max(...CARGOS.map(c=>c.valor)),'var(--blue)');
+  document.getElementById('setoresRank').innerHTML = rankBars(SETORES,'nome','valor',Math.max(...SETORES.map(c=>c.valor)),'var(--teal)');
+}
+
+function renderReconhecimento(){
+  document.getElementById('reconhecimentoKpis').innerHTML =
+    '<div><div class="mono" style="font-size:11px;text-transform:uppercase;color:var(--muted);">Funcionários únicos</div><div class="kval" style="color:var(--teal);">'+fmt(RECONHECIMENTO.funcionariosUnicos)+'</div></div>'+
+    '<div><div class="mono" style="font-size:11px;text-transform:uppercase;color:var(--muted);">Reconhecimento facial (c/ veículo)</div><div class="kval" style="color:var(--blue);">'+pctf(RECONHECIMENTO.facialComVeiculo)+'</div></div>'+
+    '<div><div class="mono" style="font-size:11px;text-transform:uppercase;color:var(--muted);">Confiança média da IA</div><div class="kval" style="color:var(--amber);">'+pctf(RECONHECIMENTO.confMedia)+'</div></div>';
+  document.getElementById('empresasRank').innerHTML = rankBars(EMPRESAS,'nome','valor',Math.max(...EMPRESAS.map(c=>c.valor)),'var(--teal)');
+  document.getElementById('veiculosRank').innerHTML = rankBars(VEICULOS,'tipo','valor',Math.max(...VEICULOS.map(c=>c.valor)),'var(--blue)');
+}
+
+function renderFunnel(){
+  const g = n => STATUS.find(s=>s.nome===n);
+  const stages = [g('Novo'),g('Em Análise'),g('Escalonado')];
+  const terminal = [g('Tratado'),g('Falso Positivo')];
+  const stageHtml = arr => arr.map((s,i)=>
+    '<div class="stagebox"><div class="n">'+s.nome+'</div><div class="v" style="color:'+s.cor+';">'+fmt(s.valor)+'</div></div>' +
+    (i<arr.length-1 ? '<div class="arrow">→</div>' : '')
+  ).join('');
+  document.getElementById('statusFunnel').innerHTML =
+    '<div style="display:flex;gap:8px;">'+stageHtml(stages)+'</div>'+
+    '<div style="text-align:center;color:var(--muted);font-size:18px;margin:16px 0;">↓ resolução ↓</div>'+
+    '<div style="display:flex;gap:8px;">'+stageHtml(terminal)+'</div>'+
+    '<div class="footnote" style="margin-top:16px;">Distribuição dos 10.000 eventos entre as etapas do ciclo de tratamento.</div>';
+}
+
+function renderAll(){
+  sincronizarUrl();
+  renderMesFiltros();
+  renderBaseSelect();
+  renderObra();
+  renderFiltrosAtivos();
+  renderBarraFiltros();
+  renderPainelFiltrarTipo();
+  renderAvisoGranularidade();
+  renderKpis();
+  renderInsights();
+  renderComparativoMensal();
+  renderMonthly();
+  renderHeatmap();
+  renderTipos();
+  renderSeguranca();
+  renderReconhecimento();
+  renderFunnel();
+}
+
+const movimentoReduzido = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sidebarEl = document.querySelector('.sidebar');
+function navMenu(aberto){
+  sidebarEl.classList.toggle('nav-aberto', aberto);
+  document.getElementById('navToggle').setAttribute('aria-expanded', aberto ? 'true' : 'false');
+}
+document.getElementById('navToggle').onclick = () => navMenu(!sidebarEl.classList.contains('nav-aberto'));
+document.addEventListener('click', e => { if(!sidebarEl.contains(e.target)) navMenu(false); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape') navMenu(false); });
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', () => {
+    document.querySelectorAll('.nav-item').forEach(nav => nav.classList.toggle('active', nav === item));
+    navMenu(false);
+    const target = item.getAttribute('data-target');
+    if (target) {
+      const section = document.querySelector(target);
+      if (section) {
+        section.scrollIntoView({ behavior: movimentoReduzido ? 'auto' : 'smooth', block: 'start' });
+      }
+    }
+  });
+});
+
+// Scrollspy: destaca no menu a seção atualmente visível, sem depender só do clique.
+(function(){
+  const navItems = Array.from(document.querySelectorAll('.nav-item[data-target]'));
+  const sections = navItems
+    .map(item => document.querySelector(item.getAttribute('data-target')))
+    .filter(Boolean);
+  if(!sections.length || !('IntersectionObserver' in window)) return;
+
+  const observer = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){
+        const idx = sections.indexOf(entry.target);
+        if(idx>-1){
+          navItems.forEach((nav,i)=>nav.classList.toggle('active', i===idx));
+        }
+      }
+    });
+  }, { rootMargin: '-15% 0px -70% 0px', threshold: 0 });
+
+  sections.forEach(s=>observer.observe(s));
+})();
+
+lerFiltrosDaUrl();
+atualizarMetadados(); // Preenche período, total e data de atualização
+renderAll();
+
+// Animação leve de entrada (seções, barras e contagem dos números). Só roda uma vez por seção;
+// re-renderizações por filtro não reanimam. Desligada para quem prefere movimento reduzido.
+(function(){
+  const reduzido = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduzido || !('IntersectionObserver' in window)) return;
+
+  function contar(el){
+    const no = el.firstChild;
+    if(!no || no.nodeType !== 3) return;
+    const m = no.nodeValue.match(/^(\d[\d.]*)(,\d+)?(.*)$/);
+    if(!m) return;
+    const casas = m[2] ? m[2].length - 1 : 0;
+    const alvo = parseFloat(m[1].replace(/\./g,'') + (m[2] ? '.' + m[2].slice(1) : ''));
+    const sufixo = m[3], original = no.nodeValue, t0 = performance.now(), dur = 900;
+    const passo = agora => {
+      const p = Math.min(1, (agora - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+      no.nodeValue = p < 1 ? (alvo * e).toLocaleString('pt-BR',{minimumFractionDigits:casas,maximumFractionDigits:casas}) + sufixo : original;
+      if(p < 1) requestAnimationFrame(passo);
+    };
+    requestAnimationFrame(passo);
+  }
+
+  const secoes = Array.from(document.querySelectorAll('#conteudoEventos section'));
+  const obs = new IntersectionObserver(entradas => entradas.forEach(en => {
+    if(!en.isIntersecting) return;
+    en.target.classList.add('visivel');
+    en.target.querySelectorAll('.kval, .stagebox .v').forEach(contar);
+    obs.unobserve(en.target);
+  }), {rootMargin:'0px 0px -8% 0px', threshold:0.08});
+  secoes.forEach(s => { s.classList.add('reveal'); obs.observe(s); });
+})();
+</script>
+<script src="ordens-servico.js"></script>
+<script src="mapa-operacional.js"></script>
+</body>
+</html>

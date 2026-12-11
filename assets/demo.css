@@ -1,0 +1,11 @@
+/* Selo "DEMONSTRAÇÃO — dados fictícios" presente em todas as páginas do portfólio */
+.demo-badge{position:fixed;left:12px;bottom:12px;z-index:5000;display:inline-flex;align-items:center;gap:8px;
+  padding:7px 12px;border-radius:999px;border:1px solid rgba(242,169,59,.55);background:rgba(15,23,34,.88);color:#F2A93B;
+  font:600 11px/1.2 'IBM Plex Mono',ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;
+  box-shadow:0 6px 18px rgba(0,0,0,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);pointer-events:auto;}
+.demo-badge::before{content:"";width:8px;height:8px;border-radius:50%;background:#F2A93B;box-shadow:0 0 8px rgba(242,169,59,.8);}
+.demo-badge a{color:inherit;text-decoration:underline;text-underline-offset:2px;font-weight:500;text-transform:none;letter-spacing:.02em;}
+:root[data-theme="light"] .demo-badge{background:rgba(255,255,255,.94);color:#9A6408;border-color:rgba(184,121,10,.5);}
+:root[data-theme="light"] .demo-badge::before{background:#B8790A;}
+.embed .demo-badge{display:none;}
+@media print{.demo-badge{display:none;}}
