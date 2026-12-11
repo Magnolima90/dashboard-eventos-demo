@@ -5,6 +5,8 @@
 > endereços, coordenadas, contas, câmeras, ordens de serviço, temperaturas e números exibidos foram **inventados**.
 > Nenhum dado real de clientes ou da empresa está neste repositório.
 
+**🌐 Ver a demonstração online:** https://magnolima90.github.io/dashboard-eventos-demo/
+
 ![Captura de tela do painel](docs/screenshot.png)
 
 ## O que é
