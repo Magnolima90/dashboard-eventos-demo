@@ -4,6 +4,7 @@
  * VERSÃO DE DEMONSTRAÇÃO (portfólio): todos os dados abaixo são FICTÍCIOS.
  *  - data/unidades.json        → cadastro de unidades (qualidade da coordenada, município IBGE, status das câmeras).
  *  - data/ordens_servico.json  → ordens de serviço, ligadas à unidade pelas contas da central de alarmes.
+ *  - data/conectividade.json  → status do link de internet de cada unidade (roteador/satélite), horários deslocados para "agora".
  *  - data/temperaturas.json    → leituras das câmeras térmicas (horários deslocados para "agora" ao carregar).
  *  - geo/municipios-ne.json    → limites municipais do IBGE (dado público), carregado só quando a camada é ligada.
  *
@@ -16,6 +17,8 @@
 (function(){
   const FONTE = 'data/unidades.json';
   const OS_FONTE = 'data/ordens_servico.json';
+  // link de internet por unidade (na versão original vem de um monitor de roteadores/satélites, somente leitura)
+  const LINK_FONTE = 'data/conectividade.json';
   const MALHA = 'geo/municipios-ne.json';
   const TEMP_FONTE = 'data/temperaturas.json';
   const HORAS_RECENTE = 3;   // leitura de temperatura mais velha que isso não entra no calor "agora"
@@ -33,13 +36,14 @@
   };
   // situação operacional — da mais grave para a menos grave (p = prioridade)
   const SIT = {
-    critica: {nome:'Crítica',         p:4, desc:'todas as câmeras offline (VMS ou teste de conexão), ou O.S. aberta há mais de 30 dias'},
+    critica: {nome:'Crítica',         p:5, desc:'todas as câmeras offline (VMS ou teste de conexão), ou O.S. aberta há mais de 30 dias'},
+    link:    {nome:'Link offline',    p:4, desc:'link de internet da unidade (roteador ou antena via satélite) offline no monitor de links'},
     offline: {nome:'Câmeras offline', p:3, desc:'parte das câmeras offline (VMS ou teste de conexão)'},
     os:      {nome:'O.S. aberta',     p:2, desc:'ordem de serviço aberta há até 30 dias'},
     normal:  {nome:'Normal',          p:1, desc:'câmeras online (VMS ou teste de conexão) e nenhuma O.S. aberta'},
     sem:     {nome:'Sem informação',  p:0, desc:'sem status de câmeras e sem O.S. vinculada (contas da central de alarmes)'},
   };
-  const PROBLEMA = new Set(['critica', 'offline', 'os']);
+  const PROBLEMA = new Set(['critica', 'link', 'offline', 'os']);
   const QUAL = {
     precisa:    {nome:'Precisas',       um:'precisa',            desc:'pino, plus code, endereço com número ou informada'},
     aproximada: {nome:'Aproximadas',    um:'aproximada',         desc:'rua sem número, bairro ou texto aproximado'},
@@ -82,7 +86,7 @@
   const gravar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
   const $ = id => document.getElementById(id);
 
-  let DADOS = null, POR_ID = {}, OS = null, OSU = {}, MUNS = {}, TEMP = null, TEMPU = {};
+  let DADOS = null, POR_ID = {}, OS = null, OSU = {}, MUNS = {}, TEMP = null, TEMPU = {}, LINK = null, LINKU = {};
   let mapa = null, bases = {}, baseAtual = null, cluster = null, soltos = null, camadaUnid = null;
   let calorCamada = null, calorPts = [], munCamada = null, munCarregando = null, corrCamada = null;
   let marcadores = {}, selecionada = null, area = null, corr = null;
@@ -99,7 +103,7 @@
   function iniciar(){
     if(iniciado) return; iniciado = true;
     Promise.all([carregarBibliotecas(), fetch(FONTE, {cache:'no-store'}).then(r => { if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })])
-      .then(([, d]) => { DADOS = d; preparar(); render(); carregarOS(); carregarTemp(); })
+      .then(([, d]) => { DADOS = d; preparar(); render(); carregarOS(); carregarTemp(); carregarLinks(); })
       .catch(e => {
         raiz.innerHTML = cabecalho() + '<div class="mo-card"><div class="mo-vazio">Não foi possível carregar o cadastro de unidades ('+esc(e.message)+').<br>'+
           'Verifique se o arquivo <code>data/unidades.json</code> foi publicado junto com a página.'+
@@ -143,6 +147,33 @@
 
   // O.S. por unidade — só com dados reais e contas vinculadas
   // O.S.: resposta padrão das funções: {ok, gerado_em, fonte, dados, avisos[]} (aceita também o JSON antigo, sem envelope)
+  // Link de internet por unidade. DEMONSTRAÇÃO: horários fictícios deslocados para terminar no momento da visita.
+  function carregarLinks(){
+    fetch(LINK_FONTE, {cache:'no-store'}).then(r => r.ok ? r.json() : null).then(j => { const d = abrirEnvelope(j);
+      if(!d || d.exemplo || d.modo !== 'api' || !d.por_unidade) return;
+      demoDeslocarLinks(d);
+      LINK = {em: d.atualizado_em}; LINKU = d.por_unidade;
+      situacoes();
+      Object.values(marcadores).forEach(m => { m.setIcon(icone(m._u)); m.options.sitp = SIT[m._u._sit].p; });
+      atualizar(false);
+    }).catch(() => {});
+  }
+  function demoDeslocarLinks(d){
+    const off = Date.now() - Date.parse(d.atualizado_em); if(isNaN(off)) return;
+    const mv = s => s ? new Date(Date.parse(s) + off).toISOString() : s;
+    d.atualizado_em = mv(d.atualizado_em);
+    Object.values(d.por_unidade).forEach(u => { u.offline_desde = mv(u.offline_desde);
+      (u.dispositivos || []).forEach(x => { x.offline_desde = mv(x.offline_desde); x.ultimo_contato = mv(x.ultimo_contato); }); });
+  }
+  const dmhLocal = iso => { const d = new Date(iso); if(isNaN(d)) return ''; const p = n => String(n).padStart(2,'0');
+    return p(d.getDate())+'/'+p(d.getMonth()+1)+' '+p(d.getHours())+':'+p(d.getMinutes()); };
+  // "há 2 h 10 min" a partir de ISO
+  const haTempo = iso => { if(!iso) return ''; const min = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60e3));
+    if(min < 60) return min+' min'; const h = Math.floor(min/60); return h < 48 ? h+' h '+String(min%60).padStart(2,'0')+' min' : Math.floor(h/24)+' d '+(h%24)+' h'; };
+  const linkCls = lk => lk.status === 'offline' ? 'mo-linkoff' : lk.status === 'atencao' ? 'mo-linkat' : lk.status === 'online' ? 'mo-linkon' : 'mo-muted';
+  const linkTxt = lk => lk.status === 'offline' ? 'link offline'+(lk.offline_desde ? ' há '+(lk.aproximado ? 'pelo menos ' : '')+haTempo(lk.offline_desde) : '')
+    : lk.status === 'atencao' ? 'link em atenção' : lk.status === 'online' ? 'link online' : 'link sem informação';
+
   const abrirEnvelope = j => (j && typeof j.ok === 'boolean' && 'dados' in j) ? Object.assign({}, j.dados, {gerado_em: j.gerado_em, fonte: j.fonte, avisos: j.avisos || []}) : j;
   function carregarOS(){
     if(!DADOS.unidades.some(u => u.contas.length)) return;
@@ -242,6 +273,12 @@
         s = 'critica';
         if(os && os.antigas) mot.push(fmt(os.antigas)+' O.S. aberta(s) há mais de 30 dias');
       }
+      const lk = LINKU[u.id];
+      if(lk){
+        if(s === 'sem' && lk.status !== 'desconhecido') s = 'normal';
+        if(lk.status === 'offline'){ if(SIT[s].p < SIT.link.p) s = 'link'; mot.unshift(linkTxt(lk)); }
+        else if(lk.status === 'atencao') mot.push('link em atenção');
+      }
       u._sit = s; u._motivo = mot.join(' · ');
     });
   }
@@ -318,7 +355,7 @@
         '</div>'+
       '</div>'+
       '<div class="mo-card mo-geo" id="moGeo"></div>'+
-      '<div class="mo-nota"><b>Demonstração:</b> unidades, clientes, endereços, coordenadas, câmeras, contas, O.S. e temperaturas são fictícios. '+
+      '<div class="mo-nota"><b>Demonstração:</b> unidades, clientes, endereços, coordenadas, câmeras, contas, O.S., links de internet e temperaturas são fictícios. '+
         'Município = limite oficial do IBGE (API de malhas) que contém o ponto. '+
         'Câmeras: quantidade = inventário cadastrado; online/offline = teste de conexão periódico feito por um coletor na rede interna (indica se a câmera responde na rede, não a qualidade da imagem) ou última leitura importada do VMS. '+
         'O.S. ligadas à unidade pelas contas da central de alarmes do cadastro. Ocorrências do painel de eventos não têm localização por unidade. '+
@@ -422,7 +459,7 @@
       k('q:validar', 'A validar', q.validar, QUAL.validar.desc, q.validar ? ' mo-alerta' : '') +
       k('q:sem', 'Sem coordenada', q.sem, 'fora do mapa — ver georreferenciamento', q.sem ? ' mo-alerta' : '') +
       k('s:problemas', 'Com problemas operacionais', prob.length,
-        prob.length ? fmt(n('critica'))+' críticas · '+fmt(n('offline'))+' câm. offline · '+fmt(n('os'))+' com O.S.' : 'situação conhecida em '+fmt(comInfo)+' de '+fmt(rows.length), prob.length ? ' mo-crit' : '');
+        prob.length ? fmt(n('critica'))+' críticas · '+(n('link') ? fmt(n('link'))+' link offline · ' : '')+fmt(n('offline'))+' câm. offline · '+fmt(n('os'))+' com O.S.' : 'situação conhecida em '+fmt(comInfo)+' de '+fmt(rows.length), prob.length ? ' mo-crit' : '');
   }
 
   function desenharContadoresFiltros(){
@@ -710,6 +747,7 @@
       .filter(Boolean).map(x => x.startsWith('<') ? x : esc(x)).join(' · ');
     return '<li><button type="button" data-uid="'+esc(u.id)+'"'+(selecionada === u.id ? ' aria-current="true"' : '')+'>'+iconeLista(u)+
       '<span class="n">'+esc(u.nome)+'</span><span class="m">'+m+
+      (LINKU[u.id] && (LINKU[u.id].status === 'offline' || LINKU[u.id].status === 'atencao') ? ' · <b class="'+linkCls(LINKU[u.id])+'">'+esc(linkTxt(LINKU[u.id]))+'</b>' : '')+
       (off ? ' · <b class="mo-off">'+fmt(off)+' offline</b>' : '')+(os && os.aberta ? ' · <b class="mo-osab">'+fmt(os.aberta)+' O.S.</b>' : '')+(extra || '')+'</span></button></li>';
   }
   function blocoMunicipio(){
@@ -798,6 +836,12 @@
             : '<br><span class="mo-muted">sem leitura de status das câmeras</span>'))+
         (TEMPU[u.id] ? linha('Temperatura (câmeras térmicas)', blocoTemp(u)) : '')+
         linha('Provedor de internet', esc(u.provedor))+
+        (LINKU[u.id] ? linha('Link de internet', '<b class="'+linkCls(LINKU[u.id])+'">'+esc(linkTxt(LINKU[u.id]))+'</b>'+
+          LINKU[u.id].dispositivos.map(x => '<br><span class="mo-muted">'+esc(x.tipo === 'satelite' ? 'Satélite' : 'Roteador')+' '+esc(x.nome)+': </span><b class="'+linkCls(x)+'">'+esc({online:'online',offline:'offline',atencao:'atenção'}[x.status] || 'sem informação')+'</b><span class="mo-muted">'+
+            (x.status === 'offline' && x.offline_desde ? ', offline há '+(x.aproximado ? 'pelo menos ' : '')+esc(haTempo(x.offline_desde)) : '')+
+            (x.alerta ? ' · '+esc(x.alerta) : '')+
+            (x.ultimo_contato ? ' · último contato '+esc(dmhLocal(x.ultimo_contato)) : '')+'</span>').join('')+
+          '<br><span class="mo-muted">leitura de '+esc(dmhLocal(LINK.em))+' (a cada 5 min)</span>') : '')+
         linha('Contas (central de alarmes)', u.contas.length ? esc(u.contas.join(', ')) : '<span class="mo-muted">não vinculadas</span>')+
         linha('Ordens de serviço', os ? fmt(os.aberta)+' abertas'+(os.antigas ? ' ('+fmt(os.antigas)+' há mais de 30 dias)' : '')+' · '+fmt(os.fechada)+' fechadas'+(os.cancelada ? ' · '+fmt(os.cancelada)+' canceladas' : '')+
             (os.lista.length ? '<ul class="mo-oslist">'+os.lista.slice(0,5).map(o => '<li><span class="mo-mono">'+esc(o.n)+'</span> '+esc(o.status)+' · aberta em '+esc(dma(o.abertura))+(o.fechamento ? ' · fechada em '+esc(dma(o.fechamento)) : '')+'</li>').join('')+'</ul>' : '')

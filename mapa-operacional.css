@@ -1,6 +1,6 @@
 /* Seção "Mapa operacional" — mesmas variáveis de tema do painel (index.html). */
 .mo-root{--mo-card-1:var(--grad-card-1,#171F2A);--mo-card-2:var(--grad-card-2,#141C26);
-  --mo-crit:#E5483D;--mo-off:#F08A24;--mo-os:#F2C230;--mo-ok:#3DBE6B;--mo-sem:#7C8798;--mo-roxo:#A27BEA;
+  --mo-crit:#E5483D;--mo-off:#F08A24;--mo-os:#F2C230;--mo-ok:#3DBE6B;--mo-sem:#7C8798;--mo-link:#E5483D;--mo-roxo:#A27BEA;
   font-family:'Inter',system-ui,sans-serif;}
 .mo-root .mo-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px;}
 .mo-root .mo-eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--brand);}
@@ -54,7 +54,7 @@
 .mo-f-triangulo{clip-path:polygon(50% 0,100% 100%,0 100%);transform:scale(1.15);}
 
 /* anel = situação operacional */
-.mo-s-critica{--s:var(--mo-crit,#E5483D);} .mo-s-offline{--s:var(--mo-off,#F08A24);} .mo-s-os{--s:var(--mo-os,#F2C230);}
+.mo-s-critica{--s:var(--mo-crit,#E5483D);} .mo-s-link{--s:var(--mo-link,#E5483D);} .mo-s-offline{--s:var(--mo-off,#F08A24);} .mo-s-os{--s:var(--mo-os,#F2C230);}
 .mo-s-normal{--s:var(--mo-ok,#3DBE6B);} .mo-s-sem{--s:var(--mo-sem,#7C8798);}
 .mo-mk-wrap{background:none;border:none;}
 .mo-mk{position:relative;display:flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;box-sizing:border-box;
@@ -234,3 +234,8 @@ html.mo-sem-rolagem,html.mo-sem-rolagem body{overflow:hidden;}
 .mo-root .mo-spark-lim{stroke:var(--mo-crit);stroke-width:1;stroke-dasharray:4 3;vector-effect:non-scaling-stroke;}
 .mo-root .mo-spark-eixo{display:flex;justify-content:space-between;max-width:260px;font:10px 'IBM Plex Mono',monospace;color:var(--muted);}
 .mo-cl .mo-tbadge{left:auto;right:-16px;top:-8px;}
+
+/* link de internet da unidade: vermelho offline, amarelo atenção, verde online — sempre com o texto */
+.mo-root .mo-linkoff{color:var(--mo-link,#E5483D);font-weight:600;}
+.mo-root .mo-linkat{color:var(--mo-os,#F2C230);font-weight:600;}
+.mo-root .mo-linkon{color:var(--mo-ok,#3DBE6B);font-weight:600;}

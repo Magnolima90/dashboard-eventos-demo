@@ -104,5 +104,23 @@ window.OBRAS = [
     "ate": "2026-12-06"
    }
   ]
+ },
+ {
+  "id": "diario",
+  "nome": "Relatório diário — todas as obras",
+  "titulo": "Relatório diário — todas as obras",
+  "cliente": "Todas as obras",
+  "periodos": [
+   {
+    "periodo": "06-12-2026",
+    "de": "2026-12-06",
+    "ate": "2026-12-06"
+   },
+   {
+    "periodo": "30-11-2026",
+    "de": "2026-11-30",
+    "ate": "2026-11-30"
+   }
+  ]
  }
 ];

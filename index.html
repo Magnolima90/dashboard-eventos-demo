@@ -59,7 +59,8 @@
   .sidebar-inner{position:relative;z-index:1;display:flex;flex-direction:column;height:100%;}
   .nav-title{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:20px;padding-left:8px;}
   .nav-group{display:flex;flex-direction:column;gap:8px;}
-  .nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid transparent;border-radius:8px;color:var(--muted2);background:transparent;transition:all .2s ease;cursor:pointer;}
+  .nav-badge{margin-left:auto;min-width:22px;padding:1px 7px;border-radius:999px;background:rgba(242,169,59,.16);border:1px solid rgba(242,169,59,.45);color:var(--amber);font-family:'IBM Plex Mono',monospace;font-size:11px;line-height:1.5;text-align:center;}
+  .nav-item{display:flex;align-items:center;gap:10px;text-align:left;white-space:nowrap;padding:10px 12px;border:1px solid transparent;border-radius:8px;color:var(--muted2);background:transparent;transition:all .2s ease;cursor:pointer;}
   .nav-item.active{background:rgba(124,108,240,.08);border-color:rgba(124,108,240,.2);color:var(--text);}
   .nav-item:hover{background:var(--overlay-1);border-color:var(--border);}
   .nav-dot{width:8px;height:8px;border-radius:50%;background:var(--brand);box-shadow:0 0 12px rgba(124,108,240,.8);} 
@@ -314,6 +315,7 @@
   .sessao-acoes form{margin:0;}
 </style>
 <link rel="stylesheet" href="ordens-servico.css">
+<link rel="stylesheet" href="os-sync.css">
 <link rel="stylesheet" href="mapa-operacional.css">
 <link rel="stylesheet" href="assets/demo.css">
 </head>
@@ -343,7 +345,7 @@
         <button class="nav-item" type="button" data-target="#seguranca"><span class="nav-dot"></span><span>Segurança</span></button>
         <button class="nav-item" type="button" data-target="#ia"><span class="nav-dot"></span><span>IA / Reconhecimento</span></button>
         <button class="nav-item" type="button" data-target="#status-evento"><span class="nav-dot"></span><span>Status</span></button>
-        <button class="nav-item" type="button" data-target="#ordens-servico"><span class="nav-dot"></span><span>Ordens de Serviço</span></button>
+        <button class="nav-item" type="button" data-target="#os-automatico"><span class="nav-dot"></span><span>Ordens de Serviço</span><span class="nav-badge" id="navOsAbertas" hidden title="O.S. abertas agora"></span></button>
       </div>
       <div class="sessao-acoes">
         <a class="menu-btn" href="cliente.html" title="Na versão original o acesso é por login; aqui a entrada é livre (demonstração)">Portal do cliente (demo)</a>
@@ -502,8 +504,9 @@
     </div>
   </section>
 
-  <section id="ordens-servico">
-    <div id="osPainel"></div>
+  <!-- Ordens de Serviço (sincronização automática). A seção antiga (ordens-servico.js) ficou só no portal do cliente. -->
+  <section id="os-automatico">
+    <div id="osSync"></div>
   </section>
 
   <section style="border-top:1px solid var(--border);padding-top:24px;margin-bottom:0;">
@@ -1305,7 +1308,7 @@ renderAll();
   secoes.forEach(s => { s.classList.add('reveal'); obs.observe(s); });
 })();
 </script>
-<script src="ordens-servico.js"></script>
+<script src="os-sync.js"></script>
 <script src="mapa-operacional.js"></script>
 </body>
 </html>
