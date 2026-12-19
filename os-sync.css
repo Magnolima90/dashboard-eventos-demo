@@ -1,0 +1,51 @@
+/* Seção "Ordens de Serviço" do painel — complementa ordens-servico.css (mesmas classes .os-root, mesmo visual).
+   Cores dos status validadas (claro/escuro): aberta amarelo (atenção), em andamento azul (informativo), fechada verde (normal);
+   cancelada/não mapeado em cinza, sempre com o nome escrito ao lado (nunca só a cor). */
+.oss{--oss-cinza:#8E9DB4;}
+:root[data-theme="light"] .oss{--oss-cinza:#5F6B7B;}
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]) .oss{--oss-cinza:#5F6B7B;} }
+
+.oss .oss-topo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.oss .oss-alerta{color:var(--amber-txt);}
+.oss .oss-exemplo b{font-size:12px;}
+.oss .oss-avisos{border:1px solid var(--border);border-left:3px solid var(--os-aberta);border-radius:6px;padding:8px 12px;margin-bottom:14px;font-size:12px;color:var(--muted2);line-height:1.6;}
+.oss input.oss-data{border:0;padding:0;background:none;color:var(--text);font-family:'Poppins',sans-serif;font-size:11px;cursor:pointer;}
+
+.oss .oss-kpis{grid-template-columns:repeat(2,minmax(0,1fr));}
+@media (min-width:700px){.oss .oss-kpis{grid-template-columns:repeat(3,minmax(0,1fr));}}
+@media (min-width:1200px){.oss .oss-kpis{grid-template-columns:repeat(5,minmax(0,1fr));}}
+
+.oss .oss-bloco{margin-bottom:16px;}
+
+/* abertas × fechadas por dia: duas colunas finas por dia, 2px de folga */
+.oss .oss-cols .c{gap:2px;}
+.oss .oss-cols .c i{width:auto;flex:1;}
+
+/* tabela */
+.oss .oss-acoes{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.oss input.oss-busca{min-width:240px;text-transform:none;letter-spacing:.02em;color:var(--text);cursor:text;}
+.oss .oss-tab th,.oss .oss-tab td{text-align:left;white-space:nowrap;}
+.oss .oss-tab td{color:var(--muted2);}
+.oss .oss-tab td:first-child{font-family:'Poppins',sans-serif;color:var(--text);}
+.oss .oss-tab .oss-desc{max-width:280px;overflow:hidden;text-overflow:ellipsis;}
+.oss .oss-tab tbody tr:hover td{background:var(--overlay-1,rgba(255,255,255,.03));}
+.oss .oss-st{display:inline-flex;align-items:center;gap:6px;}
+.oss .oss-venc{font-family:'Poppins',sans-serif;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--os-crit);border:1px solid var(--os-crit);border-radius:4px;padding:1px 5px;}
+.oss .oss-orig{font-size:11px;color:var(--muted);}
+.oss .oss-rodape{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:var(--muted);}
+@media (max-width:640px){ .oss input.oss-busca{min-width:0;width:100%;} }
+
+/* O.S. por técnico: nome | barra | total | tempo médio */
+.oss .oss-row-tec{grid-template-columns:minmax(90px,200px) minmax(0,1fr) 54px 74px;}
+.oss .oss-row-tec .m{font-family:'Poppins',sans-serif;font-size:12px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums;}
+
+/* telas largas (≥1800 px, ex.: 2048×768) */
+@media (min-width:1800px){
+  .oss .oss-row-tec{grid-template-columns:minmax(90px,170px) minmax(0,1fr) 40px 70px;}
+}
+.oss .oss-fora{border-color:var(--os-crit);}
+.oss .oss-fora .v{color:var(--os-crit);}
+.oss .oss-per{align-self:center;font-size:12px;color:var(--muted);}
+
+/* celular: filtros das O.S. em largura cheia, datas lado a lado */
+@media (max-width:640px){ .os-root .os-filtros select.os-ctl{flex:1 1 100%;} .os-root .os-filtros label.os-ctl,.os-root .os-filtros input.os-ctl{flex:1 1 40%;min-width:0;} }

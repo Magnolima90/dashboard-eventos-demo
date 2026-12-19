@@ -1,0 +1,63 @@
+/* Modo TV (?tv=1) — js/modo-tv.js. Tudo preso a body.tv: sem ela, nada aqui vale. */
+.tv-barra,.tv-legenda{display:none;}
+body.tv{--tv-barra:clamp(30px,4.2vh,72px);overflow:hidden;cursor:none;}
+body.tv.tv-mouse{cursor:auto;}
+body.tv .sidebar,body.tv .menu-abrir,body.tv .vp-controles{display:none !important;}
+body.tv .main-panel{padding-left:0;}
+body.tv .app-shell{height:100vh;min-height:0;overflow:hidden;}
+
+/* as três telas montadas, uma sobre a outra */
+body.tv .main-panel > #conteudoEventos{display:block !important;}
+body.tv #conteudoEventos > :not(#mapa-operacional):not(#os-automatico){display:none !important;}
+body.tv #visao-parede,body.tv #mapa-operacional,body.tv #os-automatico{
+  display:block;position:fixed;top:0;left:0;right:0;bottom:var(--tv-barra);margin:0;background:var(--bg-base);overflow:hidden;
+  visibility:hidden;opacity:0;transform:none;transition:opacity .6s ease,visibility 0s .6s;}
+body.tv #visao-parede.tv-atual,body.tv #mapa-operacional.tv-atual,body.tv #os-automatico.tv-atual{visibility:visible;opacity:1;transition:opacity .6s ease;}
+body.tv .vp-root{height:100%;}
+body.tv .vp-relogio{margin-left:auto;}
+
+/* mapa: título, mapa e lista ocupando a tela toda */
+body.tv .mo-root{height:100%;display:flex;flex-direction:column;padding:14px 18px 8px;}
+body.tv .mo-root > :not(.mo-head):not(.mo-palco):not(.mo-card),body.tv .mo-root > .mo-geo,body.tv .mo-root .mo-barra,body.tv .mo-root .mo-ordem,body.tv .mo-root .mo-head .mo-sub{display:none;}
+body.tv .mo-root .mo-palco{flex:1;min-height:0;margin:0;display:flex;flex-direction:column;}
+body.tv .mo-root .mo-grid{flex:1;min-height:0;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:minmax(0,1fr);}
+body.tv .mo-root .mo-mapa-card{min-height:0;}
+body.tv .mo-root .mo-mapa-box{flex:1;min-height:0;}
+body.tv .mo-root .mo-mapa{position:absolute !important;inset:0;height:auto;}
+body.tv .mo-root .mo-lateral{max-height:none;height:100%;overflow:hidden;-webkit-mask-image:linear-gradient(#000 88%,transparent);mask-image:linear-gradient(#000 88%,transparent);}
+body.tv .mo-root #moCalorInfo,body.tv .mo-root .leaflet-control-zoom{display:none;}
+body.tv .tv-legenda{position:absolute;top:1.4vh;right:1.4vw;display:flex;gap:1.1em;font:500 clamp(12px,1.7vh,28px) 'Poppins',sans-serif;color:var(--muted2);}
+.tv-legenda span{display:inline-flex;align-items:center;gap:.4em;}
+.tv-legenda i{width:.7em;height:.7em;border-radius:50%;}
+
+/* O.S.: indicadores e quatro quadros; a lista e as notas ficam no painel normal */
+body.tv .oss{height:100%;display:flex;flex-direction:column;padding:12px 18px 8px;}
+body.tv .oss .os-nota,body.tv .oss .os-filtros > :not(.oss-per),body.tv .oss #ossSync{display:none;}
+body.tv .oss .os-head{margin-bottom:8px;}
+body.tv .oss .os-filtros{margin:0 0 8px;padding:0;border:0;background:none;}
+body.tv .oss #ossCorpo{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto;gap:12px;align-content:stretch;}
+body.tv .oss .os-kpis{grid-column:1/-1;grid-template-columns:repeat(5,minmax(0,1fr));margin:0;}
+body.tv .oss #ossCorpo > .os-grid{display:contents;}
+body.tv .oss #ossCorpo .oss-bloco{margin:0;}
+body.tv .oss #ossCorpo > .oss-bloco:last-child{display:none;}
+body.tv .oss .os-card{padding:12px 14px;}
+body.tv .oss .oss-row-tec{grid-template-columns:minmax(90px,270px) minmax(0,1fr) 40px 74px;}
+
+/* barra de baixo */
+body.tv .tv-barra{position:fixed;left:0;right:0;bottom:0;height:var(--tv-barra);z-index:1200;display:flex;align-items:center;gap:1em;padding:0 1.2em;
+  background:var(--bg-surface);border-top:1px solid var(--border);color:var(--muted);font:400 clamp(12px,1.75vh,30px) 'Poppins',sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums;}
+.tv-barra b{font-weight:600;color:var(--text);}
+.tv-pts{display:inline-flex;gap:.35em;}
+.tv-pt{width:2.2em;height:.3em;border-radius:1em;background:var(--border);overflow:hidden;}
+.tv-pt i{display:block;width:0;height:100%;background:var(--sel);}
+.tv-pt-on i{animation:tv-tempo linear forwards;}
+@keyframes tv-tempo{to{width:100%;}}
+.tv-dados{margin-left:auto;display:inline-flex;gap:1.1em;}
+.tv-dados b.tv-velho{color:var(--amber-txt);}
+.tv-barra .tv-hora{font-size:1.25em;}
+.tv-barra button{visibility:hidden;font:inherit;color:var(--text);background:var(--overlay-1);border:1px solid var(--border);border-radius:.4em;padding:.1em .7em;cursor:pointer;}
+.tv-mouse .tv-barra button{visibility:visible;}
+.tv-dica{position:fixed;z-index:1300;left:50%;bottom:calc(var(--tv-barra,40px) + 3vh);transform:translateX(-50%);padding:.7em 1.4em;border:1px solid var(--border);border-radius:999px;
+  background:var(--bg-elevated);color:var(--text);font:500 clamp(14px,2.2vh,34px) 'Poppins',sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.4);pointer-events:none;}
+.tv-dica[hidden]{display:none;}
+@media (prefers-reduced-motion: reduce){ body.tv #visao-parede,body.tv #mapa-operacional,body.tv #os-automatico{transition:none !important;} }

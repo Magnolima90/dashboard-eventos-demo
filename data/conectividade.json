@@ -1,0 +1,230 @@
+{
+ "_demo": "DADOS FICTÍCIOS — status do link de internet por unidade (roteador / satélite). A página desloca os horários para \"agora\".",
+ "ok": true,
+ "gerado_em": "2026-12-10T21:00:00.000Z",
+ "fonte": "gestão de links (simulada)",
+ "avisos": [],
+ "dados": {
+  "modo": "api",
+  "atualizado_em": "2026-12-10T21:00:00.000Z",
+  "por_unidade": {
+   "hz-base": {
+    "status": "online",
+    "dispositivos": [
+     {
+      "tipo": "mikrotik",
+      "nome": "RB Base Sertão",
+      "status": "online",
+      "ultimo_contato": "2026-12-10T20:54:00.000Z",
+      "offline_desde": null,
+      "aproximado": false,
+      "alerta": null
+     }
+    ],
+    "offline_desde": null,
+    "aproximado": false
+   },
+   "hz-canteiro-a": {
+    "status": "online",
+    "dispositivos": [
+     {
+      "tipo": "mikrotik",
+      "nome": "RB Canteiro A",
+      "status": "online",
+      "ultimo_contato": "2026-12-10T20:54:00.000Z",
+      "offline_desde": null,
+      "aproximado": false,
+      "alerta": null
+     },
+     {
+      "tipo": "starlink",
+      "nome": "Satélite Canteiro A",
+      "status": "online",
+      "ultimo_contato": "2026-12-10T20:54:00.000Z",
+      "offline_desde": null,
+      "aproximado": false,
+      "alerta": null
+     }
+    ],
+    "offline_desde": null,
+    "aproximado": false
+   },
+   "hz-frente-42": {
+    "status": "offline",
+    "offline_desde": "2026-12-10T15:36:00.000Z",
+    "dispositivos": [
+     {
+      "tipo": "starlink",
+      "nome": "Satélite Frente km 42",
+      "status": "offline",
+      "ultimo_contato": "2026-12-10T15:36:00.000Z",
+      "offline_desde": "2026-12-10T15:36:00.000Z",
+      "aproximado": false,
+      "alerta": null
+     }
+    ],
+    "aproximado": false
+   },
+   "hz-canteiro-b": {
+    "status": "online",
+    "dispositivos": [
+     {
+      "tipo": "starlink",
+      "nome": "Satélite Canteiro B",
+      "status": "online",
+      "ultimo_contato": "2026-12-10T20:54:00.000Z",
+      "offline_desde": null,
+      "aproximado": false,
+      "alerta": null
+     }
+    ],
+    "offline_desde": null,
+    "aproximado": false
+   },
+   "jg-patio": {
+    "status": "online",
+    "dispositivos": [
+     {
+      "tipo": "mikrotik",
+      "nome": "RB Pátio Russas",
+      "status": "online",
+      "ultimo_contato": "2026-12-10T20:54:00.000Z",
+      "offline_desde": null,
+      "aproximado": false,
+      "alerta": null
+     }
+    ],
+    "offline_desde": null,
+    "aproximado": false
+   },
+   "jg-trecho4": {
+    "status": "atencao",
+    "dispositivos": [
+     {
+      "tipo": "starlink",
+      "nome": "Satélite Trecho 4",
+      "status": "atencao",
+      "ultimo_contato": "2026-12-10T20:54:00.000Z",
+      "offline_desde": null,
+      "aproximado": false,
+      "alerta": "obstrução parcial da antena"
+     }
+    ],
+    "offline_desde": null,
+    "aproximado": false
+   },
+   "lv-ete-lagoa": {
+    "status": "online",
+    "dispositivos": [
+     {
+      "tipo": "mikrotik",
+      "nome": "RB ETE Lagoa",
+      "status": "online",
+      "ultimo_contato": "2026-12-10T20:54:00.000Z",
+      "offline_desde": null,
+      "aproximado": false,
+      "alerta": null
+     }
+    ],
+    "offline_desde": null,
+    "aproximado": false
+   },
+   "lv-base": {
+    "status": "online",
+    "dispositivos": [
+     {
+      "tipo": "mikrotik",
+      "nome": "RB Base Litoral",
+      "status": "online",
+      "ultimo_contato": "2026-12-10T20:54:00.000Z",
+      "offline_desde": null,
+      "aproximado": false,
+      "alerta": null
+     }
+    ],
+    "offline_desde": null,
+    "aproximado": false
+   },
+   "at-lagoaseca": {
+    "status": "online",
+    "dispositivos": [
+     {
+      "tipo": "mikrotik",
+      "nome": "RB Estação Lagoa Seca",
+      "status": "online",
+      "ultimo_contato": "2026-12-10T20:54:00.000Z",
+      "offline_desde": null,
+      "aproximado": false,
+      "alerta": null
+     }
+    ],
+    "offline_desde": null,
+    "aproximado": false
+   },
+   "sc-canteiro": {
+    "status": "online",
+    "dispositivos": [
+     {
+      "tipo": "starlink",
+      "nome": "Satélite Usina",
+      "status": "online",
+      "ultimo_contato": "2026-12-10T20:54:00.000Z",
+      "offline_desde": null,
+      "aproximado": false,
+      "alerta": null
+     }
+    ],
+    "offline_desde": null,
+    "aproximado": false
+   },
+   "sc-subestacao": {
+    "status": "online",
+    "dispositivos": [
+     {
+      "tipo": "mikrotik",
+      "nome": "RB Subestação",
+      "status": "online",
+      "ultimo_contato": "2026-12-10T20:54:00.000Z",
+      "offline_desde": null,
+      "aproximado": false,
+      "alerta": null
+     }
+    ],
+    "offline_desde": null,
+    "aproximado": false
+   },
+   "ps-mossoro": {
+    "status": "offline",
+    "offline_desde": "2026-12-10T19:12:00.000Z",
+    "dispositivos": [
+     {
+      "tipo": "mikrotik",
+      "nome": "RB CD Mossoró",
+      "status": "offline",
+      "ultimo_contato": "2026-12-10T19:12:00.000Z",
+      "offline_desde": "2026-12-10T19:12:00.000Z",
+      "aproximado": false,
+      "alerta": null
+     }
+    ],
+    "aproximado": false
+   },
+   "ca-fabril": {
+    "status": "online",
+    "dispositivos": [
+     {
+      "tipo": "mikrotik",
+      "nome": "RB Fabril",
+      "status": "online",
+      "ultimo_contato": "2026-12-10T20:54:00.000Z",
+      "offline_desde": null,
+      "aproximado": false,
+      "alerta": null
+     }
+    ],
+    "offline_desde": null,
+    "aproximado": false
+   }
+  }
+ }
+}

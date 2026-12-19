@@ -9,3 +9,6 @@
 :root[data-theme="light"] .demo-badge::before{background:#B8790A;}
 .embed .demo-badge{display:none;}
 @media print{.demo-badge{display:none;}}
+
+/* modo TV: o rodapé mostra a tela atual e a data dos dados; o selo sobe para o topo, centralizado */
+body.tv .demo-badge{bottom:auto;top:8px;left:50%;transform:translateX(-50%);}
