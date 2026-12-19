@@ -17,7 +17,7 @@ Um painel web estático usado pela equipe da central e pelos clientes para acomp
 - os **indicadores de eventos** de CFTV/IA (últimas 24 h, 30 dias, mês a mês, dia × hora, tipos de evento, EPI, reconhecimento);
 - uma **visão de parede** para a TV da central, com **modo TV** que alterna sozinho entre as telas;
 - as **ordens de serviço** de manutenção técnica (abertas × fechadas, tempo de atendimento, pendências por idade);
-- os **relatórios de monitoramento de obra** (rondas diárias, disponibilidade das câmeras, registros fotográficos);
+- os **relatórios de monitoramento de obra** (semanais por obra e um **relatório diário com todas as obras**);
 - um **portal do cliente**, em que cada cliente vê apenas as próprias obras.
 
 Na versão original o site fica atrás de um login (com sessão por cliente) e os dados vêm de funções de servidor e de
@@ -44,7 +44,7 @@ no dia da visita: assim as telas de “hoje”, “24 horas” e a visão de par
   - mapas base OpenStreetMap, escuro, satélite e relevo; modo tela cheia.
 - **Indicadores de eventos** (gráficos Apache ECharts): KPIs, eventos por obra, pontos de atenção automáticos, tendência das últimas 24 h e 30 dias, eventos por mês com comparativo, mapa de calor dia × hora, tipos de evento com filtro cruzado, EPI item a item, reconhecimento de pessoas e veículos e funil de status.
 - **Ordens de serviço**: abertas, em atendimento e fora do SLA agora, fechadas no mês, tempo médio de atendimento, obras com mais O.S. abertas, O.S. por técnico, abertas × fechadas por dia e lista pesquisável com exportação em CSV. O portal do cliente usa uma versão mais simples, com motivos e pendências por idade.
-- **Relatórios de obra** embutidos (rondas, matriz setor × dia, ocorrências registradas, detecções de IA).
+- **Relatórios de obra** embutidos (rondas, matriz setor × dia, ocorrências registradas, detecções de IA) e **relatório diário consolidado** (resumo do dia de todas as obras + registros de cada uma; na versão original é um PDF gerado e publicado automaticamente todo dia).
 - **Exportação**: relatório para impressão/PDF pelo navegador e planilha **.xlsx** por base (SheetJS); CSV de correções de coordenadas.
 - Regra única de cor (vermelho = crítico, amarelo = atenção, verde = normal, azul = informativo), tema claro/escuro, filtros sincronizados com a URL, layout para celular e para telas largas e baixas, navegação por teclado e respeito a “movimento reduzido”.
 
@@ -77,7 +77,7 @@ vendor/, geo/            bibliotecas de terceiros e malha do IBGE
 
 Dados fictícios incluídos: 8 clientes, 27 unidades (com 2 sem coordenada para exercitar o fluxo de georreferenciamento),
 cerca de 13 mil eventos em 12 meses, 152 ordens de serviço (19 abertas, 129 fechadas, 4 canceladas), 6 câmeras térmicas,
-13 links de internet e 13 relatórios de obra.
+links de internet de 23 unidades (2 offline, 1 em atenção), 13 relatórios de obra semanais e 2 relatórios diários.
 
 ## Como executar localmente
 

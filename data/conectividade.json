@@ -1,230 +1,272 @@
 {
- "_demo": "DADOS FICTÍCIOS — status do link de internet por unidade (roteador / satélite). A página desloca os horários para \"agora\".",
- "ok": true,
- "gerado_em": "2026-12-10T21:00:00.000Z",
- "fonte": "gestão de links (simulada)",
- "avisos": [],
- "dados": {
-  "modo": "api",
-  "atualizado_em": "2026-12-10T21:00:00.000Z",
-  "por_unidade": {
-   "hz-base": {
-    "status": "online",
-    "dispositivos": [
-     {
-      "tipo": "mikrotik",
-      "nome": "RB Base Sertão",
-      "status": "online",
-      "ultimo_contato": "2026-12-10T20:54:00.000Z",
-      "offline_desde": null,
-      "aproximado": false,
-      "alerta": null
-     }
-    ],
-    "offline_desde": null,
-    "aproximado": false
-   },
-   "hz-canteiro-a": {
-    "status": "online",
-    "dispositivos": [
-     {
-      "tipo": "mikrotik",
-      "nome": "RB Canteiro A",
-      "status": "online",
-      "ultimo_contato": "2026-12-10T20:54:00.000Z",
-      "offline_desde": null,
-      "aproximado": false,
-      "alerta": null
-     },
-     {
-      "tipo": "starlink",
-      "nome": "Satélite Canteiro A",
-      "status": "online",
-      "ultimo_contato": "2026-12-10T20:54:00.000Z",
-      "offline_desde": null,
-      "aproximado": false,
-      "alerta": null
-     }
-    ],
-    "offline_desde": null,
-    "aproximado": false
-   },
-   "hz-frente-42": {
-    "status": "offline",
-    "offline_desde": "2026-12-10T15:36:00.000Z",
-    "dispositivos": [
-     {
-      "tipo": "starlink",
-      "nome": "Satélite Frente km 42",
-      "status": "offline",
-      "ultimo_contato": "2026-12-10T15:36:00.000Z",
-      "offline_desde": "2026-12-10T15:36:00.000Z",
-      "aproximado": false,
-      "alerta": null
-     }
-    ],
-    "aproximado": false
-   },
-   "hz-canteiro-b": {
-    "status": "online",
-    "dispositivos": [
-     {
-      "tipo": "starlink",
-      "nome": "Satélite Canteiro B",
-      "status": "online",
-      "ultimo_contato": "2026-12-10T20:54:00.000Z",
-      "offline_desde": null,
-      "aproximado": false,
-      "alerta": null
-     }
-    ],
-    "offline_desde": null,
-    "aproximado": false
-   },
-   "jg-patio": {
-    "status": "online",
-    "dispositivos": [
-     {
-      "tipo": "mikrotik",
-      "nome": "RB Pátio Russas",
-      "status": "online",
-      "ultimo_contato": "2026-12-10T20:54:00.000Z",
-      "offline_desde": null,
-      "aproximado": false,
-      "alerta": null
-     }
-    ],
-    "offline_desde": null,
-    "aproximado": false
-   },
-   "jg-trecho4": {
-    "status": "atencao",
-    "dispositivos": [
-     {
-      "tipo": "starlink",
-      "nome": "Satélite Trecho 4",
-      "status": "atencao",
-      "ultimo_contato": "2026-12-10T20:54:00.000Z",
-      "offline_desde": null,
-      "aproximado": false,
-      "alerta": "obstrução parcial da antena"
-     }
-    ],
-    "offline_desde": null,
-    "aproximado": false
-   },
-   "lv-ete-lagoa": {
-    "status": "online",
-    "dispositivos": [
-     {
-      "tipo": "mikrotik",
-      "nome": "RB ETE Lagoa",
-      "status": "online",
-      "ultimo_contato": "2026-12-10T20:54:00.000Z",
-      "offline_desde": null,
-      "aproximado": false,
-      "alerta": null
-     }
-    ],
-    "offline_desde": null,
-    "aproximado": false
-   },
-   "lv-base": {
-    "status": "online",
-    "dispositivos": [
-     {
-      "tipo": "mikrotik",
-      "nome": "RB Base Litoral",
-      "status": "online",
-      "ultimo_contato": "2026-12-10T20:54:00.000Z",
-      "offline_desde": null,
-      "aproximado": false,
-      "alerta": null
-     }
-    ],
-    "offline_desde": null,
-    "aproximado": false
-   },
-   "at-lagoaseca": {
-    "status": "online",
-    "dispositivos": [
-     {
-      "tipo": "mikrotik",
-      "nome": "RB Estação Lagoa Seca",
-      "status": "online",
-      "ultimo_contato": "2026-12-10T20:54:00.000Z",
-      "offline_desde": null,
-      "aproximado": false,
-      "alerta": null
-     }
-    ],
-    "offline_desde": null,
-    "aproximado": false
-   },
-   "sc-canteiro": {
-    "status": "online",
-    "dispositivos": [
-     {
-      "tipo": "starlink",
-      "nome": "Satélite Usina",
-      "status": "online",
-      "ultimo_contato": "2026-12-10T20:54:00.000Z",
-      "offline_desde": null,
-      "aproximado": false,
-      "alerta": null
-     }
-    ],
-    "offline_desde": null,
-    "aproximado": false
-   },
-   "sc-subestacao": {
-    "status": "online",
-    "dispositivos": [
-     {
-      "tipo": "mikrotik",
-      "nome": "RB Subestação",
-      "status": "online",
-      "ultimo_contato": "2026-12-10T20:54:00.000Z",
-      "offline_desde": null,
-      "aproximado": false,
-      "alerta": null
-     }
-    ],
-    "offline_desde": null,
-    "aproximado": false
-   },
-   "ps-mossoro": {
-    "status": "offline",
-    "offline_desde": "2026-12-10T19:12:00.000Z",
-    "dispositivos": [
-     {
-      "tipo": "mikrotik",
-      "nome": "RB CD Mossoró",
-      "status": "offline",
-      "ultimo_contato": "2026-12-10T19:12:00.000Z",
-      "offline_desde": "2026-12-10T19:12:00.000Z",
-      "aproximado": false,
-      "alerta": null
-     }
-    ],
-    "aproximado": false
-   },
-   "ca-fabril": {
-    "status": "online",
-    "dispositivos": [
-     {
-      "tipo": "mikrotik",
-      "nome": "RB Fabril",
-      "status": "online",
-      "ultimo_contato": "2026-12-10T20:54:00.000Z",
-      "offline_desde": null,
-      "aproximado": false,
-      "alerta": null
-     }
-    ],
-    "offline_desde": null,
-    "aproximado": false
-   }
+ "_demo": "DADOS FICTÍCIOS — status de links de internet inventados para a versão de portfólio.",
+ "modo": "api",
+ "exemplo": false,
+ "atualizado_em": "2026-12-10T11:30:00Z",
+ "por_unidade": {
+  "hz-base": {
+   "status": "online",
+   "dispositivos": [
+    {
+     "tipo": "roteador",
+     "nome": "RT-HZ-BASE",
+     "status": "online",
+     "ultimo_contato": "2026-12-10T11:28:00Z"
+    }
+   ]
+  },
+  "hz-canteiro-a": {
+   "status": "online",
+   "dispositivos": [
+    {
+     "tipo": "roteador",
+     "nome": "RT-HZ-CANTEIRO-A",
+     "status": "online",
+     "ultimo_contato": "2026-12-10T11:28:00Z"
+    }
+   ]
+  },
+  "hz-eb01": {
+   "status": "online",
+   "dispositivos": [
+    {
+     "tipo": "roteador",
+     "nome": "RT-HZ-EB01",
+     "status": "online",
+     "ultimo_contato": "2026-12-10T11:28:00Z"
+    }
+   ]
+  },
+  "hz-frente-42": {
+   "status": "online",
+   "dispositivos": [
+    {
+     "tipo": "roteador",
+     "nome": "RT-HZ-FRENTE-42",
+     "status": "online",
+     "ultimo_contato": "2026-12-10T11:28:00Z"
+    }
+   ]
+  },
+  "hz-canteiro-b": {
+   "status": "online",
+   "dispositivos": [
+    {
+     "tipo": "roteador",
+     "nome": "RT-HZ-CANTEIRO-B",
+     "status": "online",
+     "ultimo_contato": "2026-12-10T11:28:00Z"
+    }
+   ]
+  },
+  "jg-patio": {
+   "status": "online",
+   "dispositivos": [
+    {
+     "tipo": "roteador",
+     "nome": "RT-JG-PATIO",
+     "status": "online",
+     "ultimo_contato": "2026-12-10T11:28:00Z"
+    }
+   ]
+  },
+  "jg-trecho3": {
+   "status": "online",
+   "dispositivos": [
+    {
+     "tipo": "roteador",
+     "nome": "RT-JG-TRECHO3",
+     "status": "online",
+     "ultimo_contato": "2026-12-10T11:28:00Z"
+    }
+   ]
+  },
+  "jg-trecho4": {
+   "status": "offline",
+   "dispositivos": [
+    {
+     "tipo": "satelite",
+     "nome": "SAT-JG-T4",
+     "status": "offline",
+     "ultimo_contato": "2026-12-10T08:15:00Z",
+     "offline_desde": "2026-12-10T08:15:00Z"
+    }
+   ],
+   "offline_desde": "2026-12-10T08:15:00Z"
+  },
+  "lv-ete-lagoa": {
+   "status": "online",
+   "dispositivos": [
+    {
+     "tipo": "roteador",
+     "nome": "RT-LV-ETE-LAGOA",
+     "status": "online",
+     "ultimo_contato": "2026-12-10T11:28:00Z"
+    }
+   ]
+  },
+  "lv-eee-mirante": {
+   "status": "online",
+   "dispositivos": [
+    {
+     "tipo": "roteador",
+     "nome": "RT-LV-EEE-MIRANTE",
+     "status": "online",
+     "ultimo_contato": "2026-12-10T11:28:00Z"
+    }
+   ]
+  },
+  "lv-ete-atlantico": {
+   "status": "online",
+   "dispositivos": [
+    {
+     "tipo": "roteador",
+     "nome": "RT-LV-ETE-ATLANTICO",
+     "status": "online",
+     "ultimo_contato": "2026-12-10T11:28:00Z"
+    }
+   ]
+  },
+  "lv-eee-serena": {
+   "status": "offline",
+   "dispositivos": [
+    {
+     "tipo": "roteador",
+     "nome": "RT-LV-SERENA",
+     "status": "offline",
+     "ultimo_contato": "2026-12-10T10:48:00Z",
+     "offline_desde": "2026-12-10T10:48:00Z"
+    }
+   ],
+   "offline_desde": "2026-12-10T10:48:00Z"
+  },
+  "lv-base": {
+   "status": "online",
+   "dispositivos": [
+    {
+     "tipo": "roteador",
+     "nome": "RT-LV-BASE",
+     "status": "online",
+     "ultimo_contato": "2026-12-10T11:28:00Z"
+    }
+   ]
+  },
+  "at-aurora": {
+   "status": "online",
+   "dispositivos": [
+    {
+     "tipo": "roteador",
+     "nome": "RT-AT-AURORA",
+     "status": "online",
+     "ultimo_contato": "2026-12-10T11:28:00Z"
+    }
+   ]
+  },
+  "at-lagoaseca": {
+   "status": "online",
+   "dispositivos": [
+    {
+     "tipo": "roteador",
+     "nome": "RT-AT-LAGOASECA",
+     "status": "online",
+     "ultimo_contato": "2026-12-10T11:28:00Z"
+    }
+   ]
+  },
+  "at-patio": {
+   "status": "online",
+   "dispositivos": [
+    {
+     "tipo": "roteador",
+     "nome": "RT-AT-PATIO",
+     "status": "online",
+     "ultimo_contato": "2026-12-10T11:28:00Z"
+    }
+   ]
+  },
+  "pd-portaria": {
+   "status": "online",
+   "dispositivos": [
+    {
+     "tipo": "roteador",
+     "nome": "RT-PD-PORTARIA",
+     "status": "online",
+     "ultimo_contato": "2026-12-10T11:28:00Z"
+    }
+   ]
+  },
+  "sc-canteiro": {
+   "status": "atencao",
+   "dispositivos": [
+    {
+     "tipo": "satelite",
+     "nome": "SAT-SC-CANTEIRO",
+     "status": "atencao",
+     "ultimo_contato": "2026-12-10T11:28:00Z",
+     "alerta": "obstrução parcial da antena (12%)"
+    },
+    {
+     "tipo": "roteador",
+     "nome": "RT-SC-CANTEIRO",
+     "status": "online",
+     "ultimo_contato": "2026-12-10T11:28:00Z"
+    }
+   ]
+  },
+  "sc-subestacao": {
+   "status": "online",
+   "dispositivos": [
+    {
+     "tipo": "roteador",
+     "nome": "RT-SC-SUBESTACAO",
+     "status": "online",
+     "ultimo_contato": "2026-12-10T11:28:00Z"
+    }
+   ]
+  },
+  "ps-pecem": {
+   "status": "online",
+   "dispositivos": [
+    {
+     "tipo": "roteador",
+     "nome": "RT-PS-PECEM",
+     "status": "online",
+     "ultimo_contato": "2026-12-10T11:28:00Z"
+    }
+   ]
+  },
+  "ps-mossoro": {
+   "status": "online",
+   "dispositivos": [
+    {
+     "tipo": "roteador",
+     "nome": "RT-PS-MOSSORO",
+     "status": "online",
+     "ultimo_contato": "2026-12-10T11:28:00Z"
+    }
+   ]
+  },
+  "ca-fabril": {
+   "status": "online",
+   "dispositivos": [
+    {
+     "tipo": "roteador",
+     "nome": "RT-CA-FABRIL",
+     "status": "online",
+     "ultimo_contato": "2026-12-10T11:28:00Z"
+    }
+   ]
+  },
+  "ca-graos": {
+   "status": "online",
+   "dispositivos": [
+    {
+     "tipo": "roteador",
+     "nome": "RT-CA-GRAOS",
+     "status": "online",
+     "ultimo_contato": "2026-12-10T11:28:00Z"
+    }
+   ]
   }
  }
 }

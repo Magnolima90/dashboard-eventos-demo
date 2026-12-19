@@ -1027,7 +1027,7 @@
             : '<br><span class="mo-muted">sem leitura de status das câmeras</span>'))+
         (c && c.interfones ? linha('Interfones', '<b class="'+(c.interfones.online < c.interfones.total ? 'mo-off' : 'mo-ok')+'">'+fmt(c.interfones.online)+' de '+fmt(c.interfones.total)+' online</b>') : '')+
         (LINKU[u.id] ? linha('Link de internet', '<b class="'+linkCls(LINKU[u.id])+'">'+esc(linkTxt(LINKU[u.id]))+'</b>'+
-          LINKU[u.id].dispositivos.map(x => '<br><span class="mo-muted">'+esc(x.tipo === 'starlink' ? 'Satélite' : 'Roteador')+' '+esc(x.nome)+': </span><b class="'+linkCls(x)+'">'+esc({online:'online',offline:'offline',atencao:'atenção'}[x.status] || 'sem informação')+'</b><span class="mo-muted">'+
+          LINKU[u.id].dispositivos.map(x => '<br><span class="mo-muted">'+esc(x.tipo === 'starlink' || x.tipo === 'satelite' ? 'Satélite' : 'Roteador')+' '+esc(x.nome)+': </span><b class="'+linkCls(x)+'">'+esc({online:'online',offline:'offline',atencao:'atenção'}[x.status] || 'sem informação')+'</b><span class="mo-muted">'+
             (x.status === 'offline' && x.offline_desde ? ', offline há '+(x.aproximado ? 'pelo menos ' : '')+esc(haTempo(x.offline_desde)) : '')+
             (x.alerta ? ' · '+esc(x.alerta) : '')+
             (x.ultimo_contato ? ' · último contato '+esc(dmhLocal(x.ultimo_contato)) : '')+'</span>').join('')+
